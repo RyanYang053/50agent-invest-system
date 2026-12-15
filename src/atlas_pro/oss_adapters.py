@@ -6,7 +6,6 @@ An optional dependency or a valid artifact hash does not certify financial quali
 from __future__ import annotations
 import hashlib, json, math, re, uuid
 from pathlib import Path
-from datetime import timezone
 from .ledger import iso, digest
 from .research import num
 from .evaluation import grade_locked

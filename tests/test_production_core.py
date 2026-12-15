@@ -1,7 +1,6 @@
 import sys, json, tempfile, unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from datetime import timedelta
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
 from atlas_pro.ledger import EvidenceLedger
 from atlas_pro.retrieval import ResearchIndex
@@ -237,7 +236,7 @@ class ProductionCore(unittest.TestCase):
         r=g.select_and_reserve(request_id='exp',role_id=role['agent_id'],task_set='finance',data_scope='public_only',at=NOW,input_tokens=1000,output_tokens=1000)
         self.assertEqual(r['status'],'NO_CURRENT_CERTIFIED_MODEL')
     def test_model_prices_change_after_2026(self):
-        role=next(x for x in ROLES if x['primary_model']=='gemini-3.8-flash');g=self.gateway()
+        next(x for x in ROLES if x['primary_model']=='gemini-3.8-flash');g=self.gateway()
         x=g._quote('gemini-3.8-flash',1000000,1000000,__import__('datetime').datetime.fromisoformat('2026-11-23T00:00:00+00:00'))
         y=g._quote('gemini-3.8-flash',1000000,1000000,__import__('datetime').datetime.fromisoformat('2027-01-02T00:00:00+00:00'))
         self.assertEqual(y,2*x)

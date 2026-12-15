@@ -3,7 +3,7 @@ Probe checks the current process, not host kernel security or Docker provenance.
 Only vetted bundled code may run here; never execute generated code or load pickles.
 """
 from __future__ import annotations
-import os, socket, sys
+import os, socket
 from pathlib import Path
 from .quant_train import main
 

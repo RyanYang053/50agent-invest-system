@@ -5,9 +5,8 @@ cannot establish that the person holding a secret is the account owner.
 """
 from __future__ import annotations
 from contextlib import contextmanager
-import hmac, hashlib, json, sqlite3
-from datetime import datetime, timezone
-from .ledger import canonical, iso, digest
+import hmac, hashlib, sqlite3
+from .ledger import canonical, iso
 
 class ReleaseRegistry:
     def __init__(self,path):

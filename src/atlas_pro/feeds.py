@@ -4,7 +4,7 @@ No keys are stored. A production caller supplies its own network client with
 rate limiting, retries, TLS verification, User-Agent and API quotas.
 """
 from __future__ import annotations
-import json,re
+import re
 from datetime import date
 from urllib.parse import urlencode,urlparse
 
@@ -40,7 +40,7 @@ class PublicFeedClient:
     def alfred_vintage(self,series:str,asof:str,*,observation_start='1990-01-01'):
         if not self.fred_key:raise ValueError('FRED_KEY_REQUIRED')
         if not re.fullmatch(r'[A-Za-z0-9_]{1,60}',series):raise ValueError('BAD_FRED_SERIES')
-        day=date.fromisoformat(asof);date.fromisoformat(observation_start)
+        date.fromisoformat(asof);date.fromisoformat(observation_start)
         q=urlencode({'series_id':series,'api_key':self.fred_key,'file_type':'json',
             'realtime_start':asof,'realtime_end':asof,'observation_start':observation_start})
         return self._fetch('https://api.stlouisfed.org/fred/series/observations?'+q)

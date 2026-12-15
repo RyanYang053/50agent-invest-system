@@ -3,7 +3,7 @@ No sleeping Agent loops, no paid calls, no execution. P0 signals are external
 risk-engine events and are never suppressed by calendar or budget.
 """
 from __future__ import annotations
-from datetime import timedelta, time
+from datetime import time
 from zoneinfo import ZoneInfo
 from .ledger import iso
 

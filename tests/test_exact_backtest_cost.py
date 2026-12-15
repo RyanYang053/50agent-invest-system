@@ -1,5 +1,4 @@
 import random
-import math
 import pytest
 from atlas_pro.backtest import self_financing_rebalance
 

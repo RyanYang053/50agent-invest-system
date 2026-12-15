@@ -1,13 +1,12 @@
 from pathlib import Path
-from datetime import datetime,timedelta,timezone
-import json,sqlite3,copy
+import json,sqlite3
 import pytest
 from atlas_pro.account_risk import review_accounts
 from atlas_pro.role_jobs import RoleExecutor,RoleJournal,PUBLIC_TASKS,LOCAL_TASKS
-from atlas_pro.core_service import execute_batch,readiness
+from atlas_pro.core_service import execute_batch
 from atlas_pro.ledger import EvidenceLedger,digest
 from atlas_pro.retrieval import ResearchIndex
-from atlas_pro.filing_ingest import filing_uri,ingest_recent_filings,FilingText
+from atlas_pro.filing_ingest import filing_uri,ingest_recent_filings
 from atlas_pro.macro_ingest import ingest_macro
 from atlas_pro.runtime import FixedModelTransport,ResearchModelRunner
 from atlas_pro.skill_contracts import task_id

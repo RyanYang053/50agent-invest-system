@@ -1,5 +1,5 @@
 """Offline contract tests for BLS public series and the scoped RAG."""
-from datetime import datetime,timezone
+from datetime import datetime
 from copy import deepcopy
 import pytest
 from atlas_pro.bls_ingest import ingest_bls,SOURCE

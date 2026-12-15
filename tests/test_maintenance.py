@@ -1,5 +1,4 @@
 from datetime import datetime,timezone,timedelta
-import sqlite3
 import pytest
 from atlas_pro.maintenance import tick
 

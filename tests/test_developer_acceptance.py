@@ -1,7 +1,6 @@
 """Developer QA, not independent agent certification or live investment evaluation."""
-import json,sqlite3
+import sqlite3
 from datetime import datetime,timedelta,timezone
-from pathlib import Path
 import pytest
 from atlas_pro.ledger import EvidenceLedger,digest
 from atlas_pro.role_jobs import RoleExecutor, RoleJournal, PUBLIC_TASKS, LOCAL_TASKS

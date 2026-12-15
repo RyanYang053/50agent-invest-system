@@ -6,8 +6,7 @@ from __future__ import annotations
 from contextlib import contextmanager
 import sqlite3, json, math, os
 from decimal import Decimal
-from datetime import datetime, timezone, date, timedelta
-from pathlib import Path
+from datetime import date, timedelta
 from .ledger import digest, iso
 
 class ModelGateway:

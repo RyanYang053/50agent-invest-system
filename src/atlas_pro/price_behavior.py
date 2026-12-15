@@ -4,7 +4,7 @@ Closed, traceable OHLCV bars; explicit diagnosis then review routing. No
 probability, trading signal certification, live execution or inferred fills.
 """
 from __future__ import annotations
-import math,statistics
+import statistics
 from .ledger import digest,iso
 from .research import num
 

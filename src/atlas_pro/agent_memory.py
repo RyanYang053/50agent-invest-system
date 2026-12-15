@@ -7,7 +7,7 @@ Public source evidence remains separate; memories are untrusted annotations.
 from __future__ import annotations
 import json, os, re, sqlite3, stat
 from contextlib import contextmanager
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 from pathlib import Path
 from .ledger import digest, iso, canonical
 from .skill_contracts import catalog, task_id

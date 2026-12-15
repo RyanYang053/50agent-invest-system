@@ -3,12 +3,12 @@ Model output is an untrusted memo, never an authorization or a tool call.
 Provider clients are operator-supplied and only receive public evidence.
 """
 from __future__ import annotations
-import json, os, re, ssl, time, math, threading
+import json, os, re, ssl, threading
 from datetime import datetime, timezone
 from urllib.request import Request, build_opener, HTTPSHandler, ProxyHandler
 from urllib.error import HTTPError, URLError
 from .transport import NoRedirect
-from .ledger import digest, iso
+from .ledger import iso
 
 class ModelCallError(RuntimeError):pass
 

@@ -4,7 +4,7 @@ The public facts are manually transcribed from the linked SEC 10-Ks. No model ca
 """
 from __future__ import annotations
 import argparse, json, tempfile
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 from importlib.resources import files

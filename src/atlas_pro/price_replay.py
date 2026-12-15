@@ -1,7 +1,7 @@
 """Descriptive price-behavior reference replay, NOT a PIT trading backtest."""
 from __future__ import annotations
 import statistics
-from .ledger import digest,iso
+from .ledger import iso
 from .research import num
 from .price_behavior import diagnose,VERSION
 

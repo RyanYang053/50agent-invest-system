@@ -1,6 +1,6 @@
 """Append-only prospective forecasts, outcome scoring and non-deployable lessons."""
 from __future__ import annotations
-import json, sqlite3, math
+import json, sqlite3
 from contextlib import closing
 from .ledger import iso, digest, canonical
 from .research import num

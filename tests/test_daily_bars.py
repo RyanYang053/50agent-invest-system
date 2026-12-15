@@ -71,7 +71,6 @@ def test_maintenance_watchlist_actual_role_dispatch(tmp_path):
     pytest.importorskip("exchange_calendars")
     import json
     from pathlib import Path
-    from datetime import date
     from atlas_pro.daily_bars import refresh_daily
     root=tmp_path/"private";root.mkdir(mode=0o700)
     roles=json.loads((Path(__file__).resolve().parents[1]/"config/50 agent manifest.json").read_text())

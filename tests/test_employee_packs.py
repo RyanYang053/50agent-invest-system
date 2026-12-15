@@ -1,4 +1,3 @@
-import itertools
 import pytest
 from atlas_pro.employee_packs import load,pack,search,reference_plan,guidance
 from atlas_pro.skill_contracts import catalog,runtime_hash

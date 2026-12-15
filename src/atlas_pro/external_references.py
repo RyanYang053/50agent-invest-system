@@ -10,7 +10,6 @@ from urllib.parse import urlsplit
 from urllib.request import Request,build_opener,ProxyHandler,HTTPSHandler
 from .transport import NoRedirect
 from .employee_packs import reference_plan
-from .skill_contracts import contract
 from .ledger import digest,iso
 from .query_terms import terms,excerpt
 

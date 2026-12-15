@@ -6,7 +6,7 @@ from __future__ import annotations
 import math,re,sqlite3,json
 from contextlib import closing
 from .ledger import digest,iso
-from .research import dcf,reverse_dcf,scenario_grid,annual_snapshot,sec_annual_facts,num
+from .research import dcf,reverse_dcf,scenario_grid,annual_snapshot,num
 from .ttm import ttm_snapshot
 from .pipeline import market_evidence_matches
 from .account_risk import review_accounts

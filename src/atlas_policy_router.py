@@ -8,8 +8,6 @@ This is a proposal implementation, not an audited production risk engine.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
-from datetime import date
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, Mapping
