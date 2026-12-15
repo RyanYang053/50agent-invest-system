@@ -4,15 +4,22 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md)
 
+<p align="center">
+  <a href="https://github.com/RyanYang053/50agent-invest-system/releases/latest"><img src="https://img.shields.io/github/v/release/RyanYang053/50agent-invest-system?sort=semver" alt="Latest release"></a>
+  <a href="https://ryanyang053.github.io/50agent-invest-system/"><img src="https://img.shields.io/badge/live%20demo-open-0969da" alt="Live demo"></a>
+</p>
+
 **开源投资研究台：50 个专业 AI 角色。每个数字可复现，每条结论必须引用检索到的来源，系统无法下单。**
 
 语言模型只负责撰写必须引用文档的研究备忘录；估值、风险和统计由可测试的确定性 Python 完成；所有通往真实下单的路径在设计上都被阻断。
 
 [快速开始](#快速开始) · [项目演示](#项目演示) · [50 角色目录](docs/ROLE_CATALOG.md) · [路线图](ROADMAP.md) · [参与贡献](CONTRIBUTING.md)
 
+> **在线演示：** [https://ryanyang053.github.io/50agent-invest-system/](https://ryanyang053.github.io/50agent-invest-system/)。由真实计算引擎在合成数据上生成的静态页面（`scripts/build_pages_site.py`），无需账户、API Key 或服务器。
+
 ## 项目演示
 
-无需真实券商账户或模型 API Key。打开 [GitHub Actions 演示工作流](https://github.com/RyanYang053/50agent-invest-system/actions/workflows/public-demo.yml)，选择成功的运行，下载 HTML 预览文件；也可按以下命令在本地生成。演示采用合成数据，并非实际收益或完整部署证明。
+无需真实券商账户或模型 API Key。最快的方式是直接打开[在线演示页面](https://ryanyang053.github.io/50agent-invest-system/)。也可以打开 [GitHub Actions 演示工作流](https://github.com/RyanYang053/50agent-invest-system/actions/workflows/public-demo.yml)，选择成功的运行，下载 HTML 预览文件；也可按以下命令在本地生成。演示采用合成数据，并非实际收益或完整部署证明。
 
 ## 快速开始
 

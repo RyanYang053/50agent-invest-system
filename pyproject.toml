@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "atlas-investment-os-research"
-version = "0.18.0"
+version = "1.0.0"
 description = "Open-source investment research desk with 50 specialist AI roles: cited LLM memos, deterministic valuation and risk, no live trading"
 readme = "README.md"
 license = { text = "MIT" }
@@ -15,7 +15,7 @@ keywords = [
   "valuation", "risk-management", "backtesting", "portfolio", "fintech", "anthropic", "claude",
 ]
 classifiers = [
-  "Development Status :: 3 - Alpha",
+  "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",
   "Intended Audience :: Financial and Insurance Industry",
   "Intended Audience :: Science/Research",
