@@ -5,13 +5,41 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "atlas-investment-os-research"
 version = "0.18.0"
-description = "Research-only investment data and governance prototype; NO live trading"
+description = "Open-source investment research desk with 50 specialist AI roles: cited LLM memos, deterministic valuation and risk, no live trading"
+readme = "README.md"
+license = { text = "MIT" }
 requires-python = ">=3.11"
+authors = [{ name = "Atlas Investment OS contributors" }]
+keywords = [
+  "investment-research", "llm-agents", "multi-agent", "quantitative-finance", "dcf",
+  "valuation", "risk-management", "backtesting", "portfolio", "fintech", "anthropic", "claude",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Financial and Insurance Industry",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Office/Business :: Financial :: Investment",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 dependencies = ["cryptography>=43,<47"]
+
+[project.urls]
+Homepage = "https://github.com/RyanYang053/50agent-invest-system"
+Documentation = "https://github.com/RyanYang053/50agent-invest-system#readme"
+Issues = "https://github.com/RyanYang053/50agent-invest-system/issues"
+Changelog = "https://github.com/RyanYang053/50agent-invest-system/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 market_calendar = ["exchange-calendars>=4.8,<5"]
 test = ["pytest>=8", "jsonschema>=4"]
+dev = ["pytest>=8", "jsonschema>=4", "ruff>=0.16,<0.17", "pre-commit>=4"]
 embeddings = ["sentence-transformers>=3"]
 quant = ["numpy>=1.26,<3", "scipy>=1.12,<2"]
 ml = ["numpy>=1.26,<3", "scipy>=1.12,<2", "scikit-learn>=1.6,<2"]
@@ -22,6 +50,7 @@ risk_crosscheck = ["skfolio>=0.10,<1", "pandas>=2,<4"]
 option_crosscheck = ["QuantLib>=1.35,<2"]
 
 [project.scripts]
+atlas-demo = "atlas_pro.showcase:main"
 atlas-screen = "atlas_pro.pipeline:main"
 atlas-paper = "atlas_pro.paper_cli:main"
 atlas-workflow = "atlas_pro.workflow:main"
@@ -57,3 +86,21 @@ include = ["atlas_pro*"]
 
 [tool.setuptools.package-data]
 atlas_pro = ["role_skills.json", "public_filing_smoke.json", "employee_packs.json", "reference_library/*.md", "reference_library/*.rst", "reference_library/*.txt"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 200
+extend-exclude = ["sandbox", "skills"]
+
+[tool.ruff.lint]
+# Correctness-focused: syntax errors, pyflakes and bugbear. The code base uses a
+# compact style on purpose, so pycodestyle layout rules are not enforced.
+select = ["E9", "F", "B"]
+ignore = [
+  "B007",  # unused loop variables are used for tuple unpacking documentation
+  "B023",  # closures over loop variables are evaluated inside the loop
+  "B905",  # zip() lengths are validated explicitly before zipping
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

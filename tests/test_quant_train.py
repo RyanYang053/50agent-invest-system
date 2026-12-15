@@ -1,4 +1,3 @@
-import copy
 import pytest
 from atlas_pro.quant_train import synthetic_panel, train_panel
 from atlas_pro.ledger import iso

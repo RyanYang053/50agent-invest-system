@@ -3,7 +3,7 @@ Each run freezes screened candidates and role outputs in private local state.
 All model memos remain unverified; independent committee review is still required.
 """
 from __future__ import annotations
-import argparse,json,os,re,stat
+import argparse,json,os,stat
 from datetime import datetime,timezone
 from pathlib import Path
 from .ledger import EvidenceLedger,digest,iso

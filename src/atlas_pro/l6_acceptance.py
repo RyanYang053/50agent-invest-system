@@ -3,10 +3,10 @@ Every gate needs review of actual evidence; signed reports alone never establish
 This module never grants trade permission or claims that Atlas is a top fund.
 """
 from __future__ import annotations
-import argparse,json,math,hashlib
+import argparse,json,math
 from pathlib import Path
 from .independent_review import verify_review,load_trust,ishash,role_grade,verify_artifacts
-from .skill_contracts import catalog,task_id
+from .skill_contracts import catalog
 from .ledger import digest,iso
 
 # Targets are deliberately explicit and proposed, not regulatory standards or observed metrics.

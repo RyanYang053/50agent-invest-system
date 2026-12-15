@@ -3,7 +3,7 @@ Only operator-authorized sources may be indexed; no bulk copyrighted crawling.
 """
 from __future__ import annotations
 from pathlib import Path
-import hashlib, re, os
+import hashlib
 from .ledger import digest
 
 

@@ -4,12 +4,12 @@ No model, source text, or candidate can execute commands, edit policy or grant t
 Operator must independently evaluate, review and deploy the resulting release.
 """
 from __future__ import annotations
-import argparse,json,math,os,re,sqlite3,stat
+import argparse,json,math,os,sqlite3,stat
 from contextlib import contextmanager
 from datetime import datetime,timezone
 from pathlib import Path
 from .ledger import canonical,digest,iso
-from .skill_contracts import contract,catalog,runtime_hash
+from .skill_contracts import catalog,runtime_hash
 from .employee_packs import pack,load
 from .independent_review import verify_review,verify_artifacts,ishash,load_trust
 

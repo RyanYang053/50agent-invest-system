@@ -6,7 +6,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.serialization import Encoding,PublicFormat
 from atlas_pro.skill_contracts import catalog,contract,task_id,validate_catalog,runtime_hash
 from atlas_pro.role_jobs import PUBLIC_TASKS,LOCAL_TASKS,RoleExecutor
-from atlas_pro.independent_review import strict_json,role_grade,verify_review
+from atlas_pro.independent_review import strict_json,role_grade
 from atlas_pro.models import ModelGateway
 from atlas_pro.ledger import digest
 from atlas_pro.l6_acceptance import evaluate,GATES

@@ -3,7 +3,6 @@ No brokerage, margin, options, price discovery, or execution authority.
 Inputs must come from the separately authenticated local data operator.
 """
 from __future__ import annotations
-import math
 from .ledger import digest, iso
 from .research import num
 

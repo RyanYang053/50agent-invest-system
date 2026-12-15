@@ -5,7 +5,6 @@ Synthetic cases can validate infrastructure, never certify market performance.
 from __future__ import annotations
 from .ledger import digest
 from .research import num
-import math
 
 
 def grade_locked(cases, responses, *, expected_hash, minimum_quality=.95, min_cases=100):

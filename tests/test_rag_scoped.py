@@ -1,7 +1,7 @@
 import hashlib
 import pytest
 from atlas_pro.retrieval import ResearchIndex
-from atlas_pro.query_terms import terms,resolve_company,excerpt
+from atlas_pro.query_terms import terms,resolve_company
 from atlas_pro.financebench_atlas import evaluate
 
 AT='2026-11-01T00:00:00Z';FUT='2026-12-01T00:00:00Z'

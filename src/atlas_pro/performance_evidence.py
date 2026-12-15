@@ -76,7 +76,7 @@ def audit_performance(p,artifact_dir,*,gate):
     if benchmark.get('kind')!='BENCHMARK_DAILY_V1' or costs.get('kind')!='COST_DAILY_V1' or returns.get('kind')!='PORTFOLIO_DAILY_V1' or trials.get('kind')!='PERFORMANCE_TRIALS_V1':raise ValueError('invalid performance artifact kinds')
     if not isinstance(benchmark.get('benchmark_id'),str) or not benchmark['benchmark_id'] or returns.get('mode')!=mode or returns.get('currency') not in ('USD','CAD') or any(x.get('currency')!=returns['currency'] for x in (benchmark,costs)):raise ValueError('invalid benchmark, mode or currency')
     if returns.get('benchmark_hash')!=p['benchmark_hash'] or returns.get('cost_model_hash')!=p['cost_model_hash'] or trials.get('returns_hash')!=p['returns_hash']:raise ValueError('unbound performance artifacts')
-    start,end,reviewed=iso(p['period_start']),iso(p['period_end']),iso(p['reviewed_at'])
+    start,_end,reviewed=iso(p['period_start']),iso(p['period_end']),iso(p['reviewed_at'])
     if not iso(trials['registered_at'])<=start or not iso(returns['frozen_at'])<=start:raise ValueError('post-hoc strategy or trial registration')
     items=trials['trials'];ids=[x['id'] for x in items]
     if not 1<=len(ids)<=10000 or any(not isinstance(i,str) or not i for i in ids) or len(set(ids))!=len(ids) or any(x.get('status') not in ('COMPLETED','FAILED','ABORTED') for x in items):raise ValueError('invalid or unfinished trial registry')

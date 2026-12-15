@@ -3,14 +3,24 @@ Model output is an untrusted memo, never an authorization or a tool call.
 Provider clients are operator-supplied and only receive public evidence.
 """
 from __future__ import annotations
-import json, os, re, ssl, time, math, threading
+import json, os, re, ssl, threading
 from datetime import datetime, timezone
 from urllib.request import Request, build_opener, HTTPSHandler, ProxyHandler
 from urllib.error import HTTPError, URLError
 from .transport import NoRedirect
-from .ledger import digest, iso
+from .ledger import iso
 
 class ModelCallError(RuntimeError):pass
+
+_FENCE=re.compile(r'\A\s*```(?:json)?[ \t]*\n(.*?)\n?```\s*\Z',re.S)
+
+def memo_json(raw):
+    """Parse a memo. Models often wrap JSON in one Markdown code fence; accept
+    exactly that wrapper and nothing else (no prose, no partial objects)."""
+    if not isinstance(raw,str) or not raw.strip():raise ModelCallError('EMPTY_MODEL_OUTPUT')
+    m=_FENCE.match(raw)
+    try:return json.loads(m.group(1) if m else raw)
+    except ValueError:raise ModelCallError('MODEL_OUTPUT_NOT_JSON') from None
 
 class ToolRegistry:
     def __init__(self, roles):
@@ -162,7 +172,10 @@ class ResearchModelRunner:
                 raw=''.join(p.get('text','') for x in output if x.get('type')=='message' for p in x.get('content',[]) if p.get('type')=='output_text')
                 usage=response['usage']; inp,out=usage['input_tokens'],usage['output_tokens']
             elif provider=='anthropic':
-                if response.get('stop_reason')!='end_turn':raise ModelCallError('INCOMPLETE_MODEL_OUTPUT')
+                stop=response.get('stop_reason')
+                if stop=='max_tokens':raise ModelCallError('MODEL_OUTPUT_TRUNCATED')
+                if stop=='refusal':raise ModelCallError('MODEL_REFUSED')
+                if stop!='end_turn':raise ModelCallError('INCOMPLETE_MODEL_OUTPUT')
                 blocks=response['content']
                 if any(x.get('type') not in ('text','thinking','redacted_thinking') for x in blocks):raise ModelCallError('UNEXPECTED_MODEL_TOOL_CALL')
                 raw=''.join(x.get('text','') for x in blocks if x.get('type')=='text')
@@ -173,7 +186,7 @@ class ResearchModelRunner:
                 if choice.get('finish_reason')!='stop' or msg.get('tool_calls'):raise ModelCallError('INCOMPLETE_OR_UNSAFE_MODEL_OUTPUT')
                 raw=msg['content'];usage=response['usage'];inp,out=usage['prompt_tokens'],usage['completion_tokens']
             if type(inp) is not int or type(out) is not int or inp<0 or out<0 or inp>input_bound or out>max_output:raise ModelCallError('TOKEN_USAGE_OUTSIDE_RESERVATION')
-            memo=json.loads(raw)
+            memo=memo_json(raw)
             if not isinstance(memo,dict) or set(memo)!={'claims','uncertainties','countercase'} or not isinstance(memo['claims'],list) or not isinstance(memo['uncertainties'],list) or not isinstance(memo['countercase'],str):raise ModelCallError('INVALID_MEMO_SCHEMA')
             if len(memo['claims'])>20 or any(not isinstance(x,str) for x in memo['uncertainties']):raise ModelCallError('INVALID_MEMO_SCHEMA')
             for c in memo['claims']:
@@ -181,4 +194,6 @@ class ResearchModelRunner:
             return {'status':'UNVERIFIED_RESEARCH_MEMO','memo':memo,'model':model_id,'returned_model':returned,'usage':{'input_tokens':inp,'output_tokens':out},'evidence_ids':sorted(allowed),'reservation':reservation,'can_trade':False,'requires_claim_verification':True}|({'reference_context':reference_receipt} if reference_receipt is not None else {})
         except (ModelCallError,KeyError,IndexError,TypeError,ValueError,PermissionError,AttributeError) as e:
             # Reservation intentionally remains charged: uncertain network outcomes can bill.
-            return {'status':'MODEL_OUTPUT_REJECTED','reason':type(e).__name__,'reservation':reservation,'can_trade':False}
+            # detail is one of this module's fixed codes (never provider text or secrets).
+            detail=str(e) if isinstance(e,ModelCallError) else type(e).__name__
+            return {'status':'MODEL_OUTPUT_REJECTED','reason':type(e).__name__,'detail':detail,'reservation':reservation,'can_trade':False}

@@ -8,7 +8,6 @@ from __future__ import annotations
 import argparse,hashlib,json,math,re
 from collections import Counter
 from pathlib import Path
-from .ledger import digest
 SOURCE='https://github.com/patronus-ai/financebench/blob/cc39aeb4afdf33909ee1412188bf89035950c2eb/data/financebench_open_source.jsonl'
 BLOB='4aef1d43a443474ba193f158f2baf70550ff528d'
 

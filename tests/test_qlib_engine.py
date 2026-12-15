@@ -2,7 +2,6 @@
 import pytest
 from atlas_pro.quant_train import synthetic_panel,train_panel
 from atlas_pro.qlib_engine import fit_predict
-from atlas_pro.ledger import digest
 
 def test_optional_qlib_engine():
     pytest.importorskip("qlib")

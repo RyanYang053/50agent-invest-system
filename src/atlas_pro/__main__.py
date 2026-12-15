@@ -5,7 +5,6 @@ from pathlib import Path
 from .ledger import EvidenceLedger
 from .retrieval import ResearchIndex
 from .events import EventBus
-from .licenses import LicenseGate
 from .risk import ResearchRiskGate
 
 BASE=Path(__file__).resolve().parents[2]

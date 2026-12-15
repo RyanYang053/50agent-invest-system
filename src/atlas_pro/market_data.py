@@ -4,7 +4,7 @@ No full-market or executable quote claim. Never send market entitlement data to 
 from __future__ import annotations
 import os,re
 from datetime import datetime, timezone
-from .ledger import iso,digest
+from .ledger import iso
 from .research import num
 from .transport import PublicJSONTransport
 
