@@ -330,7 +330,7 @@ def render_text(r):
         f"   Order gate on a BUY request: {risk['order_gate']['status']} ({_first(risk['order_gate'].get('reasons', []))})",
         "",
         "3) Quant desk: 12-period self-financing replay with 10 bp costs",
-        f"   Total return {_pct(bt['total_return'])} vs benchmark {_pct(bt['benchmark_return'])}, costs {_money(bt['total_cost'])}, max drawdown {_pct(bt['max_drawdown_at_period_boundaries'])}",
+        f"   Total return {_pct(bt['total_return'])} vs benchmark {_pct(bt['benchmark_return'])}, costs {_money(bt['total_cost'])}, max drawdown {_pct(abs(bt['max_drawdown_at_period_boundaries']))}",
         "",
         "4) Audit desk: is the edge real or luck?",
         f"   Sharpe {perf['annualized_sharpe']:.2f}, information ratio {perf['information_ratio']:.2f}, max drawdown {_pct(perf['max_drawdown'])}",

@@ -25,3 +25,6 @@ venv/
 htmlcov/
 build/
 dist/
+# Generated demo reports
+/atlas-demo.html
+/atlas-tour.html
