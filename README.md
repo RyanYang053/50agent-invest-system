@@ -10,6 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/RyanYang053/50agent-invest-system/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/RyanYang053/50agent-invest-system/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue"></a>
   <img alt="Python 3.11 to 3.13" src="https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-3776AB">
   <img alt="Runs offline" src="https://img.shields.io/badge/runs-offline%20by%20default-27845d">
   <img alt="Live orders disabled" src="https://img.shields.io/badge/live%20orders-impossible-555">
@@ -200,7 +201,7 @@ Bug reports, synthetic fixtures, new tests and clearer output are all welcome. S
 
 ## License
 
-No open-source license has been granted yet; see [LICENSING.md](LICENSING.md). Until one is added, the code is visible but not licensed for reuse.
+[MIT](LICENSE). Bundled third-party reference documents keep their own licenses; see [LICENSING.md](LICENSING.md).
 
 ## Disclaimer
 

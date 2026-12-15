@@ -7,6 +7,7 @@ name = "atlas-investment-os-research"
 version = "0.18.0"
 description = "Open-source investment research desk with 50 specialist AI roles: cited LLM memos, deterministic valuation and risk, no live trading"
 readme = "README.md"
+license = { text = "MIT" }
 requires-python = ">=3.11"
 authors = [{ name = "Atlas Investment OS contributors" }]
 keywords = [
@@ -18,6 +19,7 @@ classifiers = [
   "Intended Audience :: Developers",
   "Intended Audience :: Financial and Insurance Industry",
   "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.11",

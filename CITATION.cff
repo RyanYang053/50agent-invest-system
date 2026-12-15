@@ -4,4 +4,5 @@ title: "Atlas Investment OS"
 type: software
 authors:
   - name: "Atlas Investment OS contributors"
+license: MIT
 repository-code: "https://github.com/RyanYang053/50agent-invest-system"

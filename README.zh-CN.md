@@ -53,7 +53,7 @@ ruff check .
 
 50 个注册逻辑角色不等于 50 个同时运行的 LLM。研究、风险与估值结果不能证明投资回报；不支持实盘下单。
 
-[常见问题](FAQ.md) · [更新日志](CHANGELOG.md) · [安全说明](SECURITY.md) · [许可状态](LICENSING.md)。
+[常见问题](FAQ.md) · [更新日志](CHANGELOG.md) · [安全说明](SECURITY.md) · [许可证：MIT](LICENSE)。
 
 ## 相关项目
 
