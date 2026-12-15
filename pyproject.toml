@@ -28,7 +28,7 @@ classifiers = [
   "Topic :: Office/Business :: Financial :: Investment",
   "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
-dependencies = ["cryptography>=43,<47"]
+dependencies = ["cryptography>=43,<52"]
 
 [project.urls]
 Homepage = "https://github.com/RyanYang053/50agent-invest-system"
