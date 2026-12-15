@@ -10,6 +10,8 @@
 
 <p align="center">
   <a href="https://github.com/RyanYang053/50agent-invest-system/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/RyanYang053/50agent-invest-system/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/RyanYang053/50agent-invest-system/releases/latest"><img src="https://img.shields.io/github/v/release/RyanYang053/50agent-invest-system?sort=semver" alt="Latest release"></a>
+  <a href="https://ryanyang053.github.io/50agent-invest-system/"><img src="https://img.shields.io/badge/live%20demo-open-0969da" alt="Live demo"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue"></a>
   <img alt="Python 3.11 to 3.13" src="https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-3776AB">
   <img alt="Runs offline" src="https://img.shields.io/badge/runs-offline%20by%20default-27845d">
@@ -19,6 +21,7 @@
 </p>
 
 <p align="center">
+  <a href="https://ryanyang053.github.io/50agent-invest-system/"><b>Live demo</b></a> ·
   <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> ·
   <a href="#quick-start-60-seconds">Quick start</a> ·
   <a href="docs/ROLE_CATALOG.md">50 roles</a> ·
@@ -26,6 +29,8 @@
   <a href="FAQ.md">FAQ</a> ·
   <a href="ROADMAP.md">Roadmap</a>
 </p>
+
+<p align="center"><sub><b><a href="https://ryanyang053.github.io/50agent-invest-system/">Open the live demo</a></b>: a static page built from synthetic data by the real engine (<code>scripts/build_pages_site.py</code>). No account, no API keys, no server.</sub></p>
 
 ---
 
