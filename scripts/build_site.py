@@ -38,7 +38,7 @@ def build(folder: Path) -> list[Path]:
     body = (
         f'<header class="top"><b>Atlas</b><a class="push" href="{REPO}">Source code</a></header><main>'
         '<div class="lead"><p class="say">What does the price have to believe?</p><p class="story">Fifty research agents read a company\u2019s SEC filings, value it, and work out what growth its share price assumes. '
-        "Every number links to a filing. Open a report and move the sliders.</p></div>"
+        "Every number traces back to a filing. Open a report and move the sliders.</p></div>"
         f'<section><h2>Six real companies</h2><p class="intro">Built from SEC filings. Prices are examples, not quotes: type today\u2019s price into any report.</p><div class="memos">{rows}</div></section>'
         + check_section(apple, EXAMPLE, check_text(EXAMPLE, apple.desk.book)).replace("<h2>", "<h2>Fact check: ", 1)
         + f'</main><footer><p>{esc(DISCLAIMER)}</p><p>Run it on any US company: <a href="{REPO}">{REPO.removeprefix("https://")}</a></p></footer>'

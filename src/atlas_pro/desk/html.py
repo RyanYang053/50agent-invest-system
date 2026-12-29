@@ -153,7 +153,7 @@ def _valuation(report: Report) -> str:
         + slider("wacc", "Cost of capital", shared["wacc"], 6, 16)
         + slider("terminal", "Growth after year 10", drivers["terminal_growth"], 0, 4)
         + f'<div class="row"><label>Share price, USD<input type="number" id="price" min="0" step="any" inputmode="decimal" value="{esc(price)}"></label><button type="button" class="plain" id="reset" hidden>Reset</button></div>'
-        f'<p class="soft small" style="margin-top:12px">{esc("Price " + source + ". " if source else "")}Held fixed: tax {shared["tax"]:.0%}, depreciation {shared["da_rate"]:.1%} of revenue, '
+        f'<p class="soft small" style="margin-top:12px">{esc("Price: " + source + ". " if source else "")}Held fixed: tax {shared["tax"]:.0%}, depreciation {shared["da_rate"]:.1%} of revenue, '
         f"capex fading from {shared['capex_first']:.1%} to {shared['capex_final']:.1%} by year {shared['capex_years']}.{esc(overridden)} The votes below use the values this report was made with.</p></div></div></section>"
     )
 
