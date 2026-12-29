@@ -62,7 +62,7 @@ def test_diagnostic_role_breakout(data):
     ids.append(put(l, 61, close=110))
     r = diagnose(l, security_id=SID, record_ids=ids, at=at(61))
     assert r["review"]["route"] == "REVIEW_BREAKOUT" and not r["can_trade"]
-    roles = json.loads((Path(__file__).resolve().parents[1] / "config/50 agent manifest.json").read_text())
+    roles = json.loads((Path(__file__).resolve().parents[1] / "src/atlas_pro/config/agents.json").read_text())
     out = RoleExecutor(roles, l).run(
         "A065", at=at(61), run_id="price", inputs={"price_behavior": {"security_id": SID, "record_ids": ids}}
     )

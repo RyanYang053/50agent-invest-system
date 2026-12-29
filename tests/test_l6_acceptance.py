@@ -13,9 +13,9 @@ from atlas_pro.ledger import digest
 from atlas_pro.l6_acceptance import evaluate, GATES
 
 ROOT = Path(__file__).resolve().parents[1]
-ROLES = json.loads((ROOT / "config/50 agent manifest.json").read_text())
+ROLES = json.loads((ROOT / "src/atlas_pro/config/agents.json").read_text())
 BYID = {r["agent_id"]: r for r in ROLES}
-REG = json.loads((ROOT / "config/model registry.json").read_text())
+REG = json.loads((ROOT / "src/atlas_pro/config/model_registry.json").read_text())
 AT = "2026-11-23T20:00:00Z"
 RID = "A011"
 MID = "gpt-6.2-sol"

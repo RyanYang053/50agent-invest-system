@@ -1,3 +1,8 @@
+---
+name: damodaran-story-to-numbers
+description: Checklist for turning a company narrative into DCF drivers and testing them against a reverse DCF. Use when building or challenging a valuation of a non-financial company.
+---
+
 # Narrative-to-drivers DCF and reverse-market expectations
 
 Status: **Draft method decomposition — NOT a personality clone or claimed endorsement.**

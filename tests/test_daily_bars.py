@@ -132,7 +132,7 @@ def test_maintenance_watchlist_actual_role_dispatch(tmp_path):
 
     root = tmp_path / "private"
     root.mkdir(mode=0o700)
-    roles = json.loads((Path(__file__).resolve().parents[1] / "config/50 agent manifest.json").read_text())
+    roles = json.loads((Path(__file__).resolve().parents[1] / "src/atlas_pro/config/agents.json").read_text())
     end = AT.astimezone(NY).date() - timedelta(days=1)
     days = list(sessions(end - timedelta(days=180), end))
     data = []

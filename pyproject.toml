@@ -1,26 +1,29 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "atlas-investment-os-research"
-version = "0.18.0"
-description = "Open-source investment research desk with 50 specialist AI roles: cited LLM memos, deterministic valuation and risk, no live trading"
+version = "0.21.0"
+description = "Fifty research agents read a company's SEC filings, fact-check every number and show what its share price has to believe"
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE", "src/atlas_pro/reference_library/*LICENSE.txt"]
 requires-python = ">=3.11"
 authors = [{ name = "Atlas Investment OS contributors" }]
 keywords = [
-  "investment-research", "llm-agents", "multi-agent", "quantitative-finance", "dcf",
-  "valuation", "risk-management", "backtesting", "portfolio", "fintech", "anthropic", "claude",
+  "stock-analysis", "investing", "sec-edgar", "dcf", "valuation", "fact-checking", "llm-agents", "multi-agent",
+  "mcp-server", "claude", "ollama", "quantitative-finance", "fintech",
 ]
 classifiers = [
-  "Development Status :: 3 - Alpha",
+  "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",
   "Intended Audience :: Financial and Insurance Industry",
+  "Intended Audience :: End Users/Desktop",
   "Intended Audience :: Science/Research",
-  "License :: OSI Approved :: MIT License",
   "Operating System :: OS Independent",
+  "Environment :: Console",
+  "Environment :: Web Environment",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
@@ -28,7 +31,7 @@ classifiers = [
   "Topic :: Office/Business :: Financial :: Investment",
   "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
-dependencies = ["cryptography>=43,<47"]
+dependencies = []  # the desk runs on the standard library; keep it that way
 
 [project.urls]
 Homepage = "https://github.com/RyanYang053/50agent-invest-system"
@@ -38,8 +41,12 @@ Changelog = "https://github.com/RyanYang053/50agent-invest-system/blob/main/CHAN
 
 [project.optional-dependencies]
 market_calendar = ["exchange-calendars>=4.8,<5"]
-test = ["pytest>=8", "jsonschema>=4"]
-dev = ["pytest>=8", "jsonschema>=4", "ruff>=0.16,<0.17", "pre-commit>=4"]
+lab = [
+  "cryptography>=43,<47", "exchange-calendars>=4.8,<5",
+  "numpy>=1.26,<3", "scipy>=1.12,<2", "scikit-learn>=1.6,<2",
+]
+test = ["pytest>=8", "pytest-xdist>=3", "jsonschema>=4", "cryptography>=43,<47"]
+dev = ["atlas-investment-os-research[lab,test]", "ruff>=0.16,<0.17", "pre-commit>=4"]
 embeddings = ["sentence-transformers>=3"]
 quant = ["numpy>=1.26,<3", "scipy>=1.12,<2"]
 ml = ["numpy>=1.26,<3", "scipy>=1.12,<2", "scikit-learn>=1.6,<2"]
@@ -50,51 +57,26 @@ risk_crosscheck = ["skfolio>=0.10,<1", "pandas>=2,<4"]
 option_crosscheck = ["QuantLib>=1.35,<2"]
 
 [project.scripts]
-atlas-demo = "atlas_pro.showcase:main"
-atlas-screen = "atlas_pro.pipeline:main"
-atlas-paper = "atlas_pro.paper_cli:main"
-atlas-workflow = "atlas_pro.workflow:main"
-atlas-oss = "atlas_pro.oss_cli:main"
-atlas-shadow = "atlas_pro.shadow_cli:main"
-atlas-certify = "atlas_pro.certify_cli:main"
-atlas-quant = "atlas_pro.quant_train:main"
-atlas-core = "atlas_pro.core_service:main"
-atlas-bench = "atlas_pro.bench_runner:main"
-atlas-role-review = "atlas_pro.role_review_cli:main"
-atlas-l6 = "atlas_pro.l6_acceptance:main"
-atlas-public-audit = "atlas_pro.public_acceptance:main"
-atlas-empirical = "atlas_pro.public_empirical:main"
-atlas-financebench-reference = "atlas_pro.financebench_reference:main"
-atlas-financebench = "atlas_pro.financebench_atlas:main"
-atlas-risk-calibration = "atlas_pro.risk_calibration:main"
-atlas-tail-challenge = "atlas_pro.tail_models:main"
-atlas-market-study = "atlas_pro.market_strategy:main"
-atlas-memory = "atlas_pro.memory_cli:main"
-atlas-employee = "atlas_pro.employee_packs:main"
-atlas-reference = "atlas_pro.external_references:main"
-atlas-evolution = "atlas_pro.skill_evolution:main"
-atlas-maintenance = "atlas_pro.maintenance:main"
-atlas-paired-bench = "atlas_pro.paired_bench:main"
-atlas-daily-bars = "atlas_pro.daily_bars:main"
-
-[tool.setuptools]
-py-modules = ["atlas_policy_router"]
+atlas = "atlas_pro.desk.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 include = ["atlas_pro*"]
 
 [tool.setuptools.package-data]
-atlas_pro = ["role_skills.json", "public_filing_smoke.json", "employee_packs.json", "reference_library/*.md", "reference_library/*.rst", "reference_library/*.txt"]
+atlas_pro = [
+  "*.json", "config/*.json", "reference_library/*.md", "reference_library/*.rst", "reference_library/*.txt",
+  "desk/samples/*.json.gz", "desk/web/*",
+]
 
 [tool.ruff]
 target-version = "py311"
-line-length = 200
-extend-exclude = ["sandbox", "skills"]
+line-length = 120
+# Reference documents are hash-pinned copies: never reformat them.
+extend-exclude = ["sandbox", "skills", "*.md", "src/atlas_pro/reference_library"]
 
 [tool.ruff.lint]
-# Correctness-focused: syntax errors, pyflakes and bugbear. The code base uses a
-# compact style on purpose, so pycodestyle layout rules are not enforced.
+# Correctness only. Layout is left to `ruff format`.
 select = ["E9", "F", "B"]
 ignore = [
   "B007",  # unused loop variables are used for tuple unpacking documentation

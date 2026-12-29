@@ -12,7 +12,7 @@ from atlas_pro.skill_contracts import catalog, task_id
 from atlas_pro.ledger import EvidenceLedger
 
 ROOT = Path(__file__).resolve().parents[1]
-ROLES = json.loads((ROOT / "config/50 agent manifest.json").read_text())
+ROLES = json.loads((ROOT / "src/atlas_pro/config/agents.json").read_text())
 AT = "2026-11-23T18:00:00Z"
 
 

@@ -11,8 +11,8 @@ AT = "2026-11-23T18:00:00Z"
 
 
 def test_paired_bench_uses_two_distinct_prompts_and_budget(tmp_path):
-    roles = json.loads((ROOT / "config/50 agent manifest.json").read_text())
-    reg = json.loads((ROOT / "config/model registry.json").read_text())
+    roles = json.loads((ROOT / "src/atlas_pro/config/agents.json").read_text())
+    reg = json.loads((ROOT / "src/atlas_pro/config/model_registry.json").read_text())
     g = ModelGateway(tmp_path / "m", reg, roles)
     e = Evolution(tmp_path / "e")
     pid = e.propose("A011", "numeric", [digest(i) for i in range(3)])

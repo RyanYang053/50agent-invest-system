@@ -113,7 +113,7 @@ def test_integrity_and_receipt(state, tmp_path):
     url = URLS["cra"]
     r = s.ingest("cra", url, b"account tax fixture source", policy("cra", url))
     root = Path(__file__).resolve().parents[1]
-    roles = json.loads((root / "config/50 agent manifest.json").read_text())
+    roles = json.loads((root / "src/atlas_pro/config/agents.json").read_text())
     e = RoleExecutor(roles, EvidenceLedger(tmp_path / "ledger"), reference_store=s)
     out = e.run("A085", at=T.isoformat(), run_id="tax", inputs={"account_types": ["TFSA"]})
     hits = out["reference_context"]["local_external_reference_hits"]

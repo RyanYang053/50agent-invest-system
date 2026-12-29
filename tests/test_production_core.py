@@ -14,9 +14,9 @@ from atlas_pro.licenses import LicenseGate
 from atlas_pro.ibkr_bridge import IBKRReadOnlyBridge
 
 ROOT = Path(__file__).resolve().parents[1]
-REG = json.loads((ROOT / "config/model registry.json").read_text())
-ROLES = json.loads((ROOT / "config/50 agent manifest.json").read_text())
-RULES = json.loads((ROOT / "config/event rules.json").read_text())
+REG = json.loads((ROOT / "src/atlas_pro/config/model_registry.json").read_text())
+ROLES = json.loads((ROOT / "src/atlas_pro/config/agents.json").read_text())
+RULES = json.loads((ROOT / "src/atlas_pro/config/event_rules.json").read_text())
 PUBLIC = {
     "license_id": "SEC_PUBLIC",
     "permitted_for_personal_analysis": True,

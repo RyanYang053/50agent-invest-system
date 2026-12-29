@@ -1,208 +1,172 @@
-<p align="center">
-  <img src="docs/assets/banner.svg" alt="Atlas Investment OS — 50 specialist roles • Evidence-first research • Human control" width="100%">
-</p>
-
-<h1 align="center">Atlas Investment OS</h1>
+<h1 align="center">Atlas</h1>
 
 <p align="center">
-  <b>An open-source investment research desk with 50 specialist AI roles, where every number is reproducible, every claim cites its source, and nothing can place a trade.</b>
+  <b>What does a share price have to believe?</b><br>
+  50 research agents read a company's SEC filings, value it, and trace every number to its source.
 </p>
 
 <p align="center">
   <a href="https://github.com/RyanYang053/50agent-invest-system/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/RyanYang053/50agent-invest-system/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue"></a>
-  <img alt="Python 3.11 to 3.13" src="https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-3776AB">
-  <img alt="Runs offline" src="https://img.shields.io/badge/runs-offline%20by%20default-27845d">
-  <img alt="Live orders disabled" src="https://img.shields.io/badge/live%20orders-impossible-555">
-  <a href="https://github.com/astral-sh/ruff"><img alt="Ruff" src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json"></a>
-  <a href="https://github.com/RyanYang053/50agent-invest-system/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/RyanYang053/50agent-invest-system?style=flat"></a>
+  <img alt="Python 3.11 or newer" src="https://img.shields.io/badge/python-3.11%2B-3776AB">
+  <img alt="No required dependencies" src="https://img.shields.io/badge/dependencies-none-27845d">
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> ·
-  <a href="#quick-start-60-seconds">Quick start</a> ·
-  <a href="docs/ROLE_CATALOG.md">50 roles</a> ·
-  <a href="#commands">Commands</a> ·
-  <a href="FAQ.md">FAQ</a> ·
-  <a href="ROADMAP.md">Roadmap</a>
+  <b>English</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="docs/how-it-works.md">How it works</a> · <a href="docs/extending.md">Extend it</a> · <a href="docs/agents.md">The 50 agents</a>
 </p>
 
----
+<p align="center">
+  <img src="docs/assets/sliders.gif" width="860" alt="Tesla at an example price of $430: moving the margin and growth sliders shows what would have to happen for the price to make sense">
+</p>
+<p align="center"><sub>Tesla's real filings at an example price of $430. On its record alone the model says $19. Drag the sliders to see what you would have to believe.</sub></p>
 
-Most "AI hedge fund" projects let a language model pick stocks and hope for the best. Atlas does the opposite. Language models write **memos that must cite retrieved documents**, while valuation, risk and statistics are **deterministic Python** you can test. Every path to an order is **blocked by design**.
+## Try it now
 
-It is built for:
-
-- **Self-directed investors and students** who want institutional-style research workflows (DCF, scenario analysis, risk limits, overfitting checks) they can read and run.
-- **Quant and ML engineers** who want a guarded harness for LLM research agents: citation checks, budgets, role scopes and fail-closed defaults.
-- **Researchers** who need point-in-time evidence handling and reproducible backtests without look-ahead bias.
-
-## Quick start (60 seconds)
+No account, no API key, no network after install. This opens a full report on NVIDIA from bundled SEC filings:
 
 ```bash
-git clone https://github.com/RyanYang053/50agent-invest-system.git
-cd 50agent-invest-system
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\Activate.ps1
-pip install -e .
-atlas-demo
+uvx --from git+https://github.com/RyanYang053/50agent-invest-system atlas demo --open
 ```
 
-No API keys, broker account or network access needed. `atlas-demo` runs the real engines on fictional inputs:
+<details><summary>Without uv</summary>
+
+```bash
+pip install git+https://github.com/RyanYang053/50agent-invest-system
+atlas demo --open
+```
+
+</details>
+
+For any other US company, tell it your email once. SEC requires one from every program that downloads filings; there is no key and no cost.
+
+```bash
+atlas setup
+atlas research COST --price 940 --open
+```
+
+## What you get
+
+### A price turned into a claim you can argue with
+
+Most tools give you a target price. Atlas also runs the model backwards: *at $180, NVIDIA's price assumes revenue grows 11.1% a year for ten years. It grew 66.9% a year over the last five.* Then it lets you change the assumptions.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/report-dark.png">
+  <img src="docs/assets/report-light.png" alt="Top of the NVIDIA report: verdict, implied growth, value range and sliders">
+</picture>
+
+### A lie detector for financial figures
+
+Paste what a chatbot, an article or a post says about a company. Atlas compares each figure with the 10-K:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/check-dark.png">
+  <img src="docs/assets/check-light.png" alt="A paragraph about Apple with two wrong figures struck out and corrected from the filing">
+</picture>
+
+```bash
+atlas check AAPL "Revenue was \$450B in fiscal 2025"     # exits with 1 when a figure is wrong
+```
+
+It would rather say *not checked* than call a correct number wrong.
+
+### Fifty agents that know when to stay quiet
+
+Each agent is a role with a fixed method: accounting forensics, moat, capital allocation, reverse DCF, five investor checklists, a red team. In a normal report about 25 have something to say, 3 refuse by design, and the rest tell you what data they are missing.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/desk-dark.png">
+  <img src="docs/assets/desk-light.png" alt="The 50 agents in ten teams, coloured by vote, with the accounting forensics analyst selected">
+</picture>
+
+### Model-written memos that cannot slip in a number
+
+Add `--model` and up to 14 agents also write memos. Every claim must cite facts from the filings. Code, not another model, then strikes out any claim with a number its sources do not contain, and shows you what it struck.
+
+```bash
+atlas research NVDA --price 180 --model anthropic      # or openai, gemini, deepseek, openrouter, groq
+atlas research NVDA --price 180 --model ollama:qwen3   # fully local
+```
+
+## Use it inside Claude, Cursor and other AI tools
+
+Atlas is an MCP server, so your assistant can look figures up and check its own draft before it answers.
+
+**Claude Code**, with the research skill included:
 
 ```text
-ATLAS INVESTMENT OS: OFFLINE GUIDED TOUR
-Network calls: 0 | LLM calls: 0 | Broker calls: 0
-
-1) Valuation desk: FCFF DCF on fictional ACME (quote $22.00)
-   Fair value today   bear $13.17 | base $24.25 | bull $35.43
-   Reverse DCF: the $22 price implies 3.94% constant revenue growth
-   Decision: WAIT (unvalidated future probabilities and full portfolio risk review required)
-
-2) Portfolio and risk desk: shadow review of a fictional cash account
-   95% CVaR (daily) 2.09% | worst stress loss 32.4% | turnover 22.7%
-   Result: BLOCK -> limits breached: max_correlated_cluster_weight, max_single_stock_weight, max_stress_loss
-
-3) Quant desk: 12-period self-financing replay with 10 bp costs
-   Total return 7.8% vs benchmark 23.3%, costs $547.33, max drawdown 1.5%
-
-4) Audit desk: is the edge real or luck?
-   Pick the best of 20 backtested variants. Does it survive multiple-testing checks?
-   All noise:      deflated Sharpe prob 0.54, overfitting prob (CSCV) 0.53
-   One real edge:  deflated Sharpe prob 0.95, overfitting prob (CSCV) 0.00
-
-5) CIO desk: role-scoped LLM memo with a mock model
-   Cited a retrieved document   -> UNVERIFIED_RESEARCH_MEMO, can_trade=False
-   Cited a made-up source       -> MODEL_OUTPUT_REJECTED (hallucinated citations are rejected)
+/plugin install atlas --marketplace RyanYang053/50agent-invest-system
 ```
 
-Want a shareable page? `atlas-demo --html atlas-tour.html` writes a self-contained report, and `atlas-demo --json` prints the full machine-readable result. For the longer report with the 50-role manifest and integration checks, install the test extras and run `python scripts/demo.py --output atlas-demo.html`.
+**Claude Desktop, Cursor and others:** add this to the MCP settings.
 
-## Why Atlas is different
-
-| | Typical LLM trading bot | Atlas |
-| --- | --- | --- |
-| Who does the maths | The model | Tested Python (DCF, Kelly, CVaR, deflated Sharpe, PBO) |
-| Hallucinated sources | Passed through | Memo rejected unless every claim cites a retrieved document |
-| Backtest honesty | Best run reported | Point-in-time checks, costs, deflated Sharpe and CSCV overfitting probability |
-| Orders | Often live | No live order path; paper pilot is separate, disarmed and operator-only |
-| Private data | Sent to the model | Role data scopes; private and local roles are blocked from cloud model calls |
-| Without keys | Breaks | Runs fully offline on fixtures |
-
-The finance maths is cross-checked against closed forms in [`tests/test_finance_crosscheck.py`](tests/test_finance_crosscheck.py), for example Gordon growth for the DCF, the binary Kelly formula, and Bailey and López de Prado's deflated Sharpe ratio.
-
-## How it works
-
-```mermaid
-flowchart LR
-  subgraph Evidence
-    SEC[SEC filings] --> IDX[Point-in-time index]
-    FRED[FRED / BLS macro] --> IDX
-    PX[Daily prices] --> IDX
-  end
-  IDX --> ROLES[50 specialist roles<br/>10 teams]
-  ROLES -->|cited memo| CHECK{Citation and<br/>schema check}
-  ROLES -->|inputs| CALC[Deterministic engines<br/>valuation · risk · quant]
-  CHECK --> CIO[CIO synthesis]
-  CALC --> CIO
-  CIO --> GATE{Policy and<br/>risk gate}
-  GATE -->|always| OUT[Research report<br/>or WAIT]
-  GATE -.->|never| BROKER[(Live broker)]
-  HUMAN[Human operator] -.-> PAPER[Separate paper pilot]
+```json
+{
+  "mcpServers": {
+    "atlas": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/RyanYang053/50agent-invest-system", "atlas", "mcp"],
+      "env": { "SEC_USER_AGENT": "you@example.com" }
+    }
+  }
+}
 ```
 
-The 50 roles are registered specialists with their own scope, tools, budget and deliverable. They are not 50 always-on chatbots: 19 are purely deterministic, and the rest call a model only when an operator enables paid inference for a run.
-
-| Team | Example roles |
-| --- | --- |
-| CIO & Governance | CIO Orchestrator, Evidence Quality Controller |
-| Financial Data Intelligence | SEC & XBRL Normalizer, Cross-Provider Reconciler |
-| Fundamental Research | Competitive Moat Analyst, Accounting Forensics Analyst |
-| Valuation Research | Institutional FCFF DCF Analyst, Reverse DCF Analyst |
-| Investor Wisdom Council | Buffett-Graham Quality Value, Munger Inversion and Bias |
-| Macro & Market Intelligence | Rates & Credit Conditions, Market Regime Classifier |
-| Quantitative Research | ML Feature and Leakage Auditor, Walk-Forward Backtest Auditor |
-| Portfolio and Risk | VaR CVaR Tail-Risk Engine, Robust Kelly Position Sizing |
-| Trade Operations | Order Proposal Composer, Execution Authorization Gateway |
-| Independent Audit and Learning | Bear Case Red Team, Forecast Calibration Engine |
-
-See the [complete role catalog](docs/ROLE_CATALOG.md), or run `atlas-employee A011` to see one role's capability pack.
+Then ask: *"Is Costco's price reasonable? Check your numbers with Atlas."*
 
 ## Commands
 
-| Command | What it does | Needs keys? |
+| Command | What it does |
+| --- | --- |
+| `atlas demo` | Full report from bundled filings, offline |
+| `atlas research TICKER` | Report on one company: `--price` or `--quote`, `--open`, `--html`, `--md`, `--json`, `--asof`, `--model` |
+| `atlas check TICKER "text"` | Check figures in a text against filings |
+| `atlas compare AAPL=270 NVDA=180` | Companies side by side |
+| `atlas web` | All of this in your browser, on your computer only |
+| `atlas agents A033` | What an agent does |
+| `atlas mcp` | Serve the tools to an AI assistant |
+| `atlas lab` | Specialist tools: macro data, model training, risk studies, paper account |
+
+## How it differs
+
+| | Typical "AI analyst" | Atlas |
 | --- | --- | --- |
-| `atlas-demo` | Offline guided tour of every desk | No |
-| `atlas-core catalog --roles "config/50 agent manifest.json"` | List the 50 roles and their contracts | No |
-| `atlas-core readiness` | Show which data and model credentials are configured (never prints values) | No |
-| `atlas-employee A011` | Show a role's skills, inputs and deliverable | No |
-| `atlas-quant --demo` | Rolling model training on fixture data | No |
-| `atlas-public-audit` | Re-run the public acceptance checks | No |
-| `python -m atlas_pro.paper_replay` | Replay the paper pilot on fixtures | No |
-| `atlas-core refresh-macro --network ...` | Pull fresh macro series from FRED and BLS | `FRED_API_KEY` |
-| `atlas-core screen-research --network ...` | Screen a universe from SEC filings | `SEC_USER_AGENT` |
-| `atlas-core run-role A011 --paid-models ...` | Run one role with a real model, within a budget | Provider key |
+| Who does the maths | The language model | Tested Python. A model is optional and only writes |
+| A made-up figure | You find out later | Struck out, with the reason shown |
+| Sources | Sometimes a link | Every number has an ID, a formula or a filing link |
+| Not enough data | Answers anyway | Says what is missing |
+| Trading | Often connected | No order code in the research desk |
 
-Every command has `--help`, which lists the required paths for the network commands. There are 26 commands in total; see `pyproject.toml` and the [engineering reference](ENGINEERING.md).
+## Know the limits
 
-## Using real data and models
+- The three cases are mechanical starting points built from past figures, not forecasts. Nothing here has been shown to beat the market.
+- US companies that file 10-Ks. Banks, insurers and property companies get no valuation; foreign companies that report under IFRS are refused.
+- The fact checker reads English and covers annual and trailing-year figures, not quarters or segments. It cannot judge reasoning.
+- Company tags vary, so check a surprising figure against the linked filing.
 
-Everything above runs offline. To use live public data or a model provider, copy [`.env.example`](.env.example) to `.env`, fill in only the keys you need, and load it with `set -a; . ./.env; set +a`. Then `atlas-core readiness` shows what is configured.
+More in [How it works](docs/how-it-works.md).
 
-| Provider | Used for | Variable |
-| --- | --- | --- |
-| SEC EDGAR | Filings | `SEC_USER_AGENT` |
-| FRED | Macro series | `FRED_API_KEY` |
-| Tiingo, Alpaca market data | Daily prices | `TIINGO_API_KEY`, `ALPACA_API_KEY` |
-| Anthropic, OpenAI, Google, DeepSeek | Role memos | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY` |
+## Make it yours
 
-Paid model calls stay off unless you pass `--paid-models` with a budget, every call is budgeted before it is made, and the reply is accepted only if it matches the memo schema and cites retrieved documents.
+The desk is plain Python on the standard library. An agent is one function:
 
-## Safety model
-
-- **No live trading.** All 50 roles have `can_place_live_orders: false`, and every result carries `can_trade: false`. The optional Alpaca paper pilot is a separate command, disarmed by default.
-- **Fail closed.** Missing evidence, stale data, unknown permissions or a failed check returns `WAIT` or `BLOCK`, never a guess.
-- **Source text is data, not instructions.** Retrieved documents are passed to models as untrusted evidence, and tool calls in model replies are rejected.
-- **Secrets stay out.** Keys come only from the environment, are never logged, and `.env` is git-ignored. See [SECURITY.md](SECURITY.md).
-
-## Development
-
-```bash
-pip install -e '.[market_calendar,test,quant,ml]'
-python -m pytest -q          # about 1,000 tests, offline, under a minute
-ruff check .                 # lint
-pre-commit install           # optional: run ruff and file checks on each commit
+```python
+@agent("A034")
+def capital_allocation(desk: Desk) -> Result | None:
+    shares = desk.fact("share_change", "latest")
+    if not shares:
+        return None                                  # no data: the agent says so
+    stance = POSITIVE if shares.value < -0.01 else NEUTRAL
+    return f"Share count changed {shares.text()}.", stance, [shares]
 ```
 
-CI runs the suite on Python 3.11, 3.12 and 3.13, plus optional-dependency and sandbox jobs. See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow and good first issues.
+Fork it, change what your analysts care about, restyle the report in one CSS file, or point it at your own model server. [Extend it](docs/extending.md) shows how, and [good first contributions](.github/CONTRIBUTING.md#good-first-contributions) lists where help is welcome.
 
-## Documentation
-
-| Topic | Read |
-| --- | --- |
-| Architecture and operations | [Architecture and Operations](docs/Architecture%20and%20Operations.md) |
-| What has been verified | [Current Verification Report](docs/Current%20Verification%20Report.md) |
-| Roles | [Role catalog](docs/ROLE_CATALOG.md) · [Capability packs](docs/0.18.0%20Employee%20Capability%20Packs.md) |
-| Paper pilot | [Paper Pilot Runbook](docs/0.5.0%20Paper%20Pilot%20Runbook.md) |
-| Full technical reference | [ENGINEERING.md](ENGINEERING.md) |
-| Plans and limits | [Roadmap](ROADMAP.md) · [Vision](VISION.md) · [FAQ](FAQ.md) |
-| Changes | [Changelog](CHANGELOG.md) |
-| Citing Atlas | [CITATION.cff](CITATION.cff) |
-
-## Related projects
-
-- [IBKR Agent Harness](https://github.com/RyanYang053/IBKR-Agent-harness): a local-first Python and MCP toolkit for Interactive Brokers portfolio research with human approval.
-- [IBKR Portfolio Analyzer](https://github.com/RyanYang053/ibkr-portfolio-analyzer): local-first desktop analytics for holdings, performance and risk.
-
-These are separate projects, not an integrated deployment.
-
-## Contributing
-
-Bug reports, synthetic fixtures, new tests and clearer output are all welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). If Atlas helps you, a star helps other people find it.
+If Atlas caught a wrong number for you, a star helps the next person find it.
 
 ## License
 
-[MIT](LICENSE). Bundled third-party reference documents keep their own licenses; see [LICENSING.md](LICENSING.md).
+[MIT](LICENSE). Some bundled reference documents keep their own licenses, listed in [LICENSING.md](LICENSING.md). Filing data comes from SEC EDGAR.
 
-## Disclaimer
-
-Atlas is research and educational software. It is not financial, investment, tax or legal advice, and its outputs are not recommendations to buy or sell any security. Synthetic and fixture results say nothing about future returns. You are responsible for your own decisions.
+**Atlas is research and educational software, not investment advice.** It does not recommend buying or selling anything. You are responsible for your own decisions.

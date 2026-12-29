@@ -1,6 +1,6 @@
 """Offline guided tour of Atlas: real engines, synthetic inputs, zero network calls.
 
-Run ``atlas-demo`` (or ``python -m atlas_pro.showcase``) after installing the
+Run ``atlas tour`` (or ``python -m atlas_pro.showcase``) after installing the
 package. Every number below is produced by the same functions the rest of the
 system uses; only the inputs are fictional. No API key, broker, market data or
 LLM provider is contacted. The "model" in the role memo step is a deterministic
@@ -383,7 +383,7 @@ def render_text(r):
         f"   Cited a retrieved document   -> {memo_ok['status']}, can_trade={memo_ok['can_trade']}",
         f"   Cited a made-up source       -> {memo_bad['status']} (hallucinated citations are rejected)",
         "",
-        'Next: atlas-core catalog --roles "config/50 agent manifest.json" | atlas-quant --demo | atlas-employee A011',
+        "Next: atlas demo | atlas agents A033 | atlas lab quant --demo",
     ]
     return "\n".join(lines)
 

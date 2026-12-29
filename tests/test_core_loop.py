@@ -10,8 +10,8 @@ from test_fusion import AT, LIMITS, CLUSTERS, snapshot, returns, stress, output
 from atlas_pro.portfolio import portfolio_review
 
 ROOT = Path(__file__).resolve().parents[1]
-REG = json.loads((ROOT / "config/model registry.json").read_text())
-ROLES = json.loads((ROOT / "config/50 agent manifest.json").read_text())
+REG = json.loads((ROOT / "src/atlas_pro/config/model_registry.json").read_text())
+ROLES = json.loads((ROOT / "src/atlas_pro/config/agents.json").read_text())
 TARGET = {"A": 0.3, "B": 0.2, "CASH": 0.5}
 ANCHOR = "2026-11-23T21:00:00+00:00"
 CLOSE1 = "2026-11-24T21:00:00+00:00"

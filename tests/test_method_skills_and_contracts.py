@@ -12,30 +12,32 @@ ROOT = Path(__file__).resolve().parents[1]
 class MethodSkillsAndContractTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.skills = sorted((ROOT / "skills").iterdir())
-        cls.decision = json.loads((ROOT / "schemas" / "decision contract.schema.json").read_text(encoding="utf-8"))
-        cls.evidence = json.loads((ROOT / "schemas" / "evidence record.schema.json").read_text(encoding="utf-8"))
-        cls.plan = json.loads((ROOT / "config" / "model evaluation plan.json").read_text(encoding="utf-8"))
+        cls.skills = sorted(d for d in (ROOT / "skills").iterdir() if (d / "manifest.json").exists())
+        cls.decision = json.loads((ROOT / "schemas" / "decision_contract.schema.json").read_text(encoding="utf-8"))
+        cls.evidence = json.loads((ROOT / "schemas" / "evidence_record.schema.json").read_text(encoding="utf-8"))
+        cls.plan = json.loads(
+            (ROOT / "src" / "atlas_pro" / "config" / "model_evaluation_plan.json").read_text(encoding="utf-8")
+        )
 
     def test_exact_five_method_skills(self):
         self.assertEqual(len(self.skills), 5)
 
     def test_method_skills_are_non_executable(self):
         for d in self.skills:
-            m = json.loads((d / "skill manifest.json").read_text(encoding="utf-8"))
+            m = json.loads((d / "manifest.json").read_text(encoding="utf-8"))
             self.assertFalse(m["can_place_live_orders"], d.name)
             self.assertFalse(m["can_change_investment_policy"], d.name)
             self.assertTrue(m["requires_eval_before_activation"], d.name)
 
     def test_method_source_status_never_falsely_verified(self):
         for d in self.skills:
-            m = json.loads((d / "skill manifest.json").read_text(encoding="utf-8"))
+            m = json.loads((d / "manifest.json").read_text(encoding="utf-8"))
             self.assertFalse(m["sources_ingested_and_verified"], d.name)
             self.assertEqual(m["status"], "RESEARCH_ONLY_NOT_CERTIFIED")
 
     def test_methods_have_specific_checks_and_abstentions(self):
         for d in self.skills:
-            m = json.loads((d / "skill manifest.json").read_text(encoding="utf-8"))
+            m = json.loads((d / "manifest.json").read_text(encoding="utf-8"))
             self.assertGreaterEqual(len(m["required_checks"]), 10)
             self.assertTrue(m["abstention_conditions"])
             self.assertIn("temporal_cutoff", m["required_evals"])

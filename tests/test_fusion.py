@@ -435,8 +435,8 @@ def test_p0_continuous_signals_not_suppressed_forever(tmp_path):
     from atlas_pro.events import EventBus
 
     root = Path(__file__).resolve().parents[1]
-    rules = json.loads((root / "config/event rules.json").read_text())
-    roles = json.loads((root / "config/50 agent manifest.json").read_text())
+    rules = json.loads((root / "src/atlas_pro/config/event_rules.json").read_text())
+    roles = json.loads((root / "src/atlas_pro/config/agents.json").read_text())
     bus = EventBus(tmp_path / "events", rules, roles=roles)
     event = {"event_type": next(r["event_type"] for r in rules if r["priority"] == "P0"), "signal_id": "ongoing-risk"}
     t = datetime.fromisoformat(AT.replace("Z", "+00:00"))

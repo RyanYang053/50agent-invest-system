@@ -1,3 +1,8 @@
+---
+name: munger-inversion-and-bias
+description: Checklist for inverting an investment thesis, checking base rates and naming biases. Use to stress-test any investment idea or run a pre-mortem.
+---
+
 # Inversion, base rates and multi-disciplinary bias checks
 
 Status: **Draft method decomposition — NOT a personality clone or claimed endorsement.**

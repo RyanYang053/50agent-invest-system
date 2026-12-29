@@ -12,7 +12,7 @@ from atlas_pro.runtime import FixedModelTransport, ResearchModelRunner
 from atlas_pro.skill_contracts import task_id
 
 ROOT = Path(__file__).resolve().parents[1]
-ROLES = json.loads((ROOT / "config/50 agent manifest.json").read_text())
+ROLES = json.loads((ROOT / "src/atlas_pro/config/agents.json").read_text())
 AT = "2026-11-23T18:00:00Z"
 OLD = "2026-11-23T17:59:30Z"
 FUT = "2026-11-24T18:00:00Z"
@@ -496,7 +496,7 @@ from atlas_pro.models import ModelGateway
 
 
 def test_benchmark_no_gold_and_no_duplicate(tmp_path):
-    registry = json.loads((ROOT / "config/model registry.json").read_text())
+    registry = json.loads((ROOT / "src/atlas_pro/config/model_registry.json").read_text())
     g = ModelGateway(tmp_path / "models", registry, ROLES)
     c = [
         {

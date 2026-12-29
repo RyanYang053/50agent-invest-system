@@ -16,9 +16,9 @@ from atlas_pro.decision import decision_grid
 from atlas_pro.backtest import replay_periods
 
 ROOT = Path(__file__).resolve().parents[1]
-ROLES = json.loads((ROOT / "config/50 agent manifest.json").read_text())
-REG = json.loads((ROOT / "config/model registry.json").read_text())
-RULES = json.loads((ROOT / "config/event rules.json").read_text())
+ROLES = json.loads((ROOT / "src/atlas_pro/config/agents.json").read_text())
+REG = json.loads((ROOT / "src/atlas_pro/config/model_registry.json").read_text())
+RULES = json.loads((ROOT / "src/atlas_pro/config/event_rules.json").read_text())
 NOW = "2026-11-23T18:00:00Z"
 FUT = "2026-11-24T18:00:00Z"
 OLD = "2026-11-20T18:00:00Z"
