@@ -10,6 +10,7 @@ import sys
 import webbrowser
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
+from zoneinfo import ZoneInfoNotFoundError
 
 from ..runtime import ModelCallError
 from . import llm
@@ -375,10 +376,14 @@ def _run_module(module: str, name: str, rest: list[str]) -> int:
     except ModuleNotFoundError as error:
         if (error.name or "").startswith("atlas_pro"):
             raise
-        _say(
-            f"atlas: {name} needs the {error.name} package. Install the specialist tools: pip install 'atlas-investment-os-research[lab] @ git+{REPO}'"
-        )
-        return 2
+        missing = error.name
+    except ZoneInfoNotFoundError:  # Windows has no time zone database of its own
+        missing = "tzdata"
+    _say(
+        f"atlas: {name} needs the {missing} package. Install the specialist tools: "
+        f"pip install 'atlas-investment-os-research[lab] @ git+{REPO}'"
+    )
+    return 2
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -386,7 +391,11 @@ def main(argv: list[str] | None = None) -> int:
         if hasattr(stream, "reconfigure"):  # Windows consoles default to a legacy code page
             stream.reconfigure(encoding="utf-8", errors="replace")
     parser = build_parser()
-    args = parser.parse_args(argv)
+    args, extra = parser.parse_known_args(argv)
+    if extra and args.command == "check" and args.text is None and len(extra) == 1 and not extra[0].startswith("-"):
+        args.text = extra[0]  # Python 3.11 loses an optional positional that follows an option
+    elif extra:
+        parser.error(f"unrecognized arguments: {' '.join(extra)}")
     load_env()
     if args.command is None:
         parser.print_help()

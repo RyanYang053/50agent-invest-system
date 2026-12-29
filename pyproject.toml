@@ -44,6 +44,7 @@ market_calendar = ["exchange-calendars>=4.8,<5"]
 lab = [
   "cryptography>=43,<47", "exchange-calendars>=4.8,<5",
   "numpy>=1.26,<3", "scipy>=1.12,<2", "scikit-learn>=1.6,<2",
+  "tzdata; sys_platform == 'win32'",
 ]
 test = ["pytest>=8", "pytest-xdist>=3", "jsonschema>=4", "cryptography>=43,<47"]
 dev = ["atlas-investment-os-research[lab,test]", "ruff>=0.16,<0.17", "pre-commit>=4"]

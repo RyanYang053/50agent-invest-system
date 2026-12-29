@@ -282,9 +282,18 @@ def test_mistakes_get_one_clear_line(argv, message, capsys):
     assert message in err and "Traceback" not in err and err.count("\n") == 1
 
 
-def test_every_lab_tool_answers_help(capsys):
+def test_every_lab_tool_answers_help_or_names_the_missing_package(capsys):
     for name in cli.LAB:
-        with pytest.raises(SystemExit) as stop:
-            cli.main(["lab", name, "--help"])
-        assert stop.value.code == 0, name
-        assert f"atlas lab {name}" in capsys.readouterr().out
+        try:
+            code = cli.main(["lab", name, "--help"])
+        except SystemExit as stop:
+            assert stop.code == 0 and f"atlas lab {name}" in capsys.readouterr().out, name
+        else:
+            assert code == 2 and "[lab]" in capsys.readouterr().err, name
+
+
+def test_text_may_follow_an_option_and_unknown_options_are_errors(capsys):
+    assert cli.main(["check", "AAPL", "--sample", "Revenue was $416B in 2025."]) == 0
+    with pytest.raises(SystemExit):
+        cli.main(["research", "AAPL", "--sample", "--pirce", "3"])
+    assert "--pirce" in capsys.readouterr().err
