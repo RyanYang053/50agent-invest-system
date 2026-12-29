@@ -21,7 +21,7 @@ KEEP = (
     | {"EarningsPerShareDiluted"}
 )
 COVER = {"EntityCommonStockSharesOutstanding", "EntityPublicFloat"}
-FIELDS = ("start", "end", "val", "accn", "form", "filed")
+FIELDS = ("start", "end", "val", "accn", "form", "filed", "fy")
 
 
 def trim(full: dict, since: str = "2014-06-01") -> dict:

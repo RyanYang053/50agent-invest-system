@@ -116,6 +116,7 @@ BALANCES: dict[str, tuple[str, tuple[str, ...]]] = {
             "ConvertibleLongTermNotesPayable",
             "SeniorLongTermNotes",
             "LongTermNotesPayable",
+            "LongTermNotesAndLoans",
             "LongTermLineOfCredit",
         ),
     ),
@@ -137,6 +138,7 @@ BALANCES: dict[str, tuple[str, tuple[str, ...]]] = {
             "LongTermDebtAndCapitalLeaseObligationsCurrent",
             "ConvertibleDebtCurrent",
             "ConvertibleNotesPayableCurrent",
+            "NotesPayableCurrent",
         ),
     ),
     "_short_borrowings": ("Short-term borrowings", ("ShortTermBorrowings", "CommercialPaper")),
@@ -263,10 +265,38 @@ def _day(text: str) -> date:
     return date.fromisoformat(text)
 
 
-def _fiscal_label(end: str) -> str:
-    """52/53-week years that end in the first days of January belong to the prior year."""
-    day = _day(end)
-    return f"FY{day.year - 1 if day.month == 1 and day.day <= 7 else day.year}"
+def _fiscal_years(gaap: dict, cutoff: str) -> dict[str, str]:
+    """Map the company's own fiscal year names to the day each year ended.
+
+    Naming differs: the year to 1 February 2026 is fiscal 2025 at Home Depot, the
+    year to 25 January 2026 is fiscal 2026 at NVIDIA. SEC records the name on each
+    filing. Years without an original filing are counted from the newest named one.
+    """
+    ends, filings = set(), {}
+    for tag in (*FLOWS["revenue"][1], *FLOWS["net_income"][1]):
+        for row in _rows(gaap, tag, "USD", ANNUAL_FORMS, cutoff):
+            if 340 <= _span(row) <= 380:
+                ends.add(row["end"])
+                # A 10-K also repeats older years, so only its latest period carries the name.
+                filing = filings.setdefault(row.get("accn", ""), {"end": "", "fy": None, "filed": row["filed"]})
+                if row["end"] >= filing["end"]:
+                    filing.update(end=row["end"], fy=row.get("fy"))
+    named: dict[str, int] = {}
+    for filing in sorted(filings.values(), key=lambda f: f["filed"]):
+        fy, end = filing["fy"], filing["end"]
+        if isinstance(fy, int) and 0 <= _day(end).year - fy <= 1:
+            named.setdefault(end, fy)
+    years: dict[str, str] = {}
+    for end in sorted(ends):
+        if end in named:
+            year = named[end]
+        elif named:
+            anchor = max(named)
+            year = named[anchor] - round((_day(anchor) - _day(end)).days / 365.25)
+        else:  # 52/53-week years that end in the first days of January belong to the prior year
+            year = _day(end).year - (1 if _day(end).month == 1 and _day(end).day <= 7 else 0)
+        years[f"FY{year}"] = end
+    return years
 
 
 def _rows(taxonomy: dict, tag: str, unit: str, forms: tuple[str, ...], cutoff: str) -> list[dict]:
@@ -322,13 +352,7 @@ def build_book(companyfacts: dict, *, ticker: str = "", cutoff: str | None = Non
         reason = "it reports under IFRS" if "ifrs-full" in taxonomies else "it has no US-GAAP data"
         raise UnsupportedCompany(f"{name}: {reason}. Atlas currently reads US-GAAP 10-K and 10-Q filers only.")
 
-    # Fiscal years are whatever full-year periods the company reports income for.
-    ends: dict[str, str] = {}
-    for tag in (*FLOWS["revenue"][1], *FLOWS["net_income"][1]):
-        for row in _rows(gaap, tag, "USD", ANNUAL_FORMS, cutoff):
-            if 340 <= _span(row) <= 380:
-                label = _fiscal_label(row["end"])
-                ends[label] = max(ends.get(label, ""), row["end"])
+    ends = _fiscal_years(gaap, cutoff)
     if not ends:
         raise UnsupportedCompany(f"{name}: no full-year 10-K data filed by {cutoff}.")
     years = sorted(ends, key=lambda y: ends[y])[-max_years:]
@@ -544,6 +568,10 @@ def _complete(book: FactBook, period: str) -> None:
         parts = [total, current or borrowings]
     parts = [p for p in parts if p]
     note = "" if parts else "No debt tag was reported for this period."
+    year_end = book.fact("total_debt", book.years[-1])
+    if not parts and period == "TTM" and year_end and year_end.value > 0:
+        parts, note = [year_end], f"The latest quarter tags no debt, so the {book.years[-1]} figure is used."
+        book.gaps.append(note)
     formula = " + ".join(p.label.lower() for p in parts) or "no debt reported"
     debt = book.derive("total_debt", "Total debt", sum(p.value for p in parts), "USD", period, formula, parts, note)
 
@@ -665,3 +693,6 @@ def _find_gaps(book: FactBook, gaap: dict, year_end: str, cutoff: str) -> None:
         book.gaps.append("Interest expense is reported but no debt tag was found, so debt is probably understated.")
     if book.fact("current_assets") is None and book.fact("operating_income") is None:
         book.financial = True
+    if book.financial:  # lending and deposits run through these cash flows, so the figure means nothing
+        for fact_id in [i for i in book.facts if i.startswith("free_cash_flow.")]:
+            del book.facts[fact_id]

@@ -14,7 +14,7 @@ from dataclasses import asdict, dataclass
 from datetime import date
 
 from .agents import NEGATIVE, NEUTRAL, POSITIVE, Desk, quality, run_agents, summary_line, tally
-from .facts import build_book, format_value
+from .facts import FactBook, build_book, format_value
 from .llm import Panel
 from .metrics import add_metrics
 from .sources import SourceError, clean_ticker, fetch_quote, load_company
@@ -26,7 +26,8 @@ COUNCIL = ("A051", "A052", "A053", "A054", "A055")
 ANALYSTS = ("A032", "A033", "A034", "A035", "A041", "A042")
 TABLE = (
     ("revenue", "Revenue"), ("revenue_growth", "Growth"), ("gross_margin", "Gross margin"), ("operating_margin", "Operating margin"),
-    ("net_income", "Net income"), ("free_cash_flow", "Free cash flow"), ("roic", "Return on capital"), ("total_debt", "Total debt"),
+    ("net_income", "Net income"), ("net_margin", "Net margin"), ("free_cash_flow", "Free cash flow"), ("roic", "Return on capital"),
+    ("roe", "Return on equity"), ("total_debt", "Total debt"),
     ("liquid_assets", "Cash and securities"),
 )  # fmt: skip
 
@@ -70,6 +71,23 @@ def research(
     else:
         quoted = fetch_quote(ticker) if quote else None
     return Report(run_agents(book, value_company(book, quoted, wacc=wacc, growth=growth, margin=margin)), origin, asof)
+
+
+def history_lines(book: FactBook) -> tuple[tuple[str, str, bool], ...]:
+    """The four measures worth charting: fact, title, and whether it is a rate."""
+    if book.financial:
+        return (
+            ("revenue", "Revenue", False),
+            ("net_income", "Net income", False),
+            ("net_margin", "Net margin", True),
+            ("roe", "Return on equity", True),
+        )
+    return (
+        ("revenue", "Revenue", False),
+        ("free_cash_flow", "Free cash flow", False),
+        ("operating_margin", "Operating margin", True),
+        ("roic", "Return on capital", True),
+    )
 
 
 def price_story(desk: Desk) -> str:
@@ -126,13 +144,10 @@ def render_text(report: Report, *, color: bool = False, width: int = 100) -> str
             else ""
         )
         out += [f"  {paint('VALUE PER SHARE', 'accent')}   {priced}{'   '.join(cells)}", ""]
+        if v.caution:
+            out += [_wrap(f"Caution: {v.caution}", width, "  "), ""]
     out.append(f"  {paint('TEN YEARS', 'accent')}")
-    for name, label in (
-        ("revenue", "Revenue"),
-        ("free_cash_flow", "Free cash flow"),
-        ("operating_margin", "Operating margin"),
-        ("roic", "Return on capital"),
-    ):
+    for name, label, _ in history_lines(book):
         facts = book.series(name) + ([book.fact(name)] if book.current == "TTM" and book.fact(name) else [])
         if len(facts) >= 2:
             out.append(
@@ -205,6 +220,8 @@ def render_markdown(report: Report) -> str:
             f"Cost of capital {v.shared['wacc']:.1%}, tax {v.shared['tax']:.1%}, {v.shared['years']} forecast years.",
             "",
         ]
+        if v.caution:
+            out += [f"**Caution:** {v.caution}", ""]
     periods = [*book.years[-5:], *(["TTM"] if book.current == "TTM" else [])]
     out += ["## Financials", "", f"| | {' | '.join(periods)} |", f"| --- |{' ---: |' * len(periods)}"]
     for name, label in TABLE:

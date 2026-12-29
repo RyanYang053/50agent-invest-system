@@ -15,7 +15,7 @@ from importlib.resources import files
 
 from .agents import NEGATIVE, NEUTRAL, POSITIVE, Check, roster, summary_line, tally
 from .facts import Fact, format_value
-from .report import COUNCIL, DISCLAIMER, TABLE, Report, _states, price_story, to_dict
+from .report import COUNCIL, DISCLAIMER, TABLE, Report, _states, price_story, to_dict, history_lines
 from .valuation import SCENARIOS
 
 REPO = "https://github.com/RyanYang053/50agent-invest-system"
@@ -144,7 +144,8 @@ def _valuation(report: Report) -> str:
     return (
         '<section><h2>What the price has to believe</h2><p class="intro">Three cash-flow cases built from the company\u2019s own history. '
         "They are starting points, not forecasts: move the sliders to put in your own view.</p>"
-        '<div class="value"><div><div class="ruler" aria-hidden="true"><div class="axis"></div><div class="span" id="span"></div><div class="mark" id="mark"></div>'
+        + (f'<p class="caution">{esc(v.caution)}</p>' if v.caution else "")
+        + '<div class="value"><div><div class="ruler" aria-hidden="true"><div class="axis"></div><div class="span" id="span"></div><div class="mark" id="mark"></div>'
         f'<div class="tag price" id="tag-price">price<b class="num">{esc(price)}</b></div>{cases}</div><h3 style="margin-top:20px">Revenue growth a year</h3><div class="bars" id="bars"></div>{_grid(report)}</div>'
         f'<div class="knobs"><div class="soft small">Base value per share</div><div class="result" id="result">{format_value(v.values["base"], "USD/share")}</div><div id="gap" class="soft">&nbsp;</div>'
         + slider("growth", "Growth in year 1, fading after", drivers["first_year_growth"], -15, 60)
@@ -153,7 +154,7 @@ def _valuation(report: Report) -> str:
         + slider("terminal", "Growth after year 10", drivers["terminal_growth"], 0, 4)
         + f'<div class="row"><label>Share price, USD<input type="number" id="price" min="0" step="any" inputmode="decimal" value="{esc(price)}"></label><button type="button" class="plain" id="reset" hidden>Reset</button></div>'
         f'<p class="soft small" style="margin-top:12px">{esc("Price " + source + ". " if source else "")}Held fixed: tax {shared["tax"]:.0%}, depreciation {shared["da_rate"]:.1%} of revenue, '
-        f"capex fading from {shared['capex_first']:.1%} to {shared['capex_final']:.1%}.{esc(overridden)} The votes below use the values this report was made with.</p></div></div></section>"
+        f"capex fading from {shared['capex_first']:.1%} to {shared['capex_final']:.1%} by year {shared['capex_years']}.{esc(overridden)} The votes below use the values this report was made with.</p></div></div></section>"
     )
 
 
@@ -349,15 +350,7 @@ def _history(report: Report) -> str:
     def series(name: str) -> list[Fact]:
         return book.series(name) + ([book.fact(name)] if now and book.fact(name) else [])
 
-    charts = "".join(
-        _chart(series(name), title, line=line)
-        for name, title, line in (
-            ("revenue", "Revenue", False),
-            ("free_cash_flow", "Free cash flow", False),
-            ("operating_margin", "Operating margin", True),
-            ("roic", "Return on capital", True),
-        )
-    )
+    charts = "".join(_chart(series(name), title, line=rate) for name, title, rate in history_lines(book))
     periods = [*book.years[-6:], *(["TTM"] if now else [])]
     rows = []
     for name, label in TABLE:

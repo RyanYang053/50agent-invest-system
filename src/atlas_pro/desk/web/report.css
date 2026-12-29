@@ -49,6 +49,7 @@ section { border-top: 1px solid var(--line); padding: 40px 0 44px; }
 section > .intro { color: var(--soft); max-width: 68ch; margin: 8px 0 26px; }
 
 /* valuation */
+.caution { max-width: 78ch; margin: -8px 0 26px; padding: 12px 16px; border-radius: 8px; background: var(--bad-wash); }
 .value { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); gap: 48px; }
 .ruler { position: relative; height: 122px; margin: 10px 0 6px; }
 .ruler .axis { position: absolute; left: 0; right: 0; top: 62px; height: 12px; border-radius: 6px; background: var(--mid-wash); }

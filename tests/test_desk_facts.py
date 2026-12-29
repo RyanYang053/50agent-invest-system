@@ -12,7 +12,13 @@ from atlas_pro.desk.metrics import add_metrics
 from atlas_pro.desk.sources import load_sample, samples
 
 NOW = "2026-12-01"
-SNOW = json.loads(gzip.decompress((Path(__file__).parent / "fixtures" / "SNOW.json.gz").read_bytes()))
+
+
+def fixture(name):
+    return json.loads(gzip.decompress((Path(__file__).parent / "fixtures" / f"{name}.json.gz").read_bytes()))
+
+
+SNOW = fixture("SNOW")
 
 
 def book(ticker, cutoff=NOW):
@@ -175,3 +181,26 @@ def test_only_weighty_deposits_make_a_bank(deposits, financial):
     row = {"end": "2025-09-27", "val": deposits, "form": "10-K", "filed": "2025-10-31", "accn": "x"}
     data["facts"]["us-gaap"]["Deposits"] = {"units": {"USD": [row]}}
     assert build_book(data, cutoff=NOW).financial is financial
+
+
+def test_fiscal_years_carry_the_companys_own_names():
+    # Home Depot calls the year to 1 February 2026 fiscal 2025; NVIDIA calls the year to 25 January 2026 fiscal 2026.
+    home, nvidia = build_book(fixture("HD"), cutoff=NOW), book("NVDA")
+    assert home.fact("revenue", "FY2025").end == "2026-02-01" and home.years[-1] == "FY2025"
+    assert home.value("revenue", "FY2025") == 164_683e6
+    assert nvidia.fact("revenue", "FY2026").end == "2026-01-25"
+    assert home.years == [f"FY{y}" for y in range(2016, 2026)]
+
+
+def test_debt_survives_a_change_of_tags_between_filings():
+    b = build_book(fixture("ORCL"), cutoff=NOW)
+    assert b.current == "TTM" and b.value("total_debt") > 120e9
+
+
+def test_debt_missing_from_the_quarter_is_carried_forward_not_zero():
+    data = fixture("ORCL")
+    for tag in ("LongTermNotesAndLoans", "NotesPayableCurrent"):
+        del data["facts"]["us-gaap"][tag]
+    b = build_book(data, cutoff=NOW)
+    assert b.value("total_debt") == b.value("total_debt", "FY2026") > 120e9
+    assert any("latest quarter tags no debt" in gap for gap in b.gaps)

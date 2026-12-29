@@ -148,6 +148,10 @@ def _run_one(desk: Desk, person: dict) -> Finding:
             evidence=list(dict.fromkeys(evidence)),
             checks=checks,
         )
+    if rule and desk.book.financial:
+        return Finding(
+            **base, status="input", headline="This method does not suit a bank, insurer or property company."
+        )
     if person["id"] in NEEDS_INPUT:
         return Finding(**base, status="input", headline=NEEDS_INPUT[person["id"]])
     if rule:
@@ -440,7 +444,9 @@ def dcf_analyst(desk: Desk) -> Result:
         else NEUTRAL
     )
     return (
-        text + (f", against a price of {desk.text('price', 'latest')}." if v.price else "."),
+        text
+        + (f", against a price of {desk.text('price', 'latest')}." if v.price else ".")
+        + (f" Caution: {v.caution}" if v.caution else ""),
         stance,
         [desk.fact(f"value_{k}", "latest") for k in SCENARIOS],
     )
@@ -449,7 +455,9 @@ def dcf_analyst(desk: Desk) -> Result:
 @agent("A042")
 def reverse_analyst(desk: Desk) -> Result | None:
     v = desk.valuation
-    if not v.ok or not v.price:
+    if not v.ok:
+        return "There is no valuation to run backwards.", None, []
+    if not v.price:
         return "Give a price to see what growth it assumes.", None, []
     past = desk.fact("revenue_cagr_5y", "latest") or desk.fact("revenue_cagr_3y", "latest")
     if v.implied_growth is None:
@@ -533,7 +541,8 @@ def munger(desk: Desk) -> Result | None:
 def marks(desk: Desk) -> Result | None:
     v = desk.valuation
     if not v.ok or not v.price:
-        return "Cannot judge the cycle or the price paid without a price.", None, []
+        missing = "price" if v.ok else "valuation"
+        return f"Cannot judge the price paid without a {missing}.", None, []
     past, price = desk.value("revenue_cagr_5y", "latest"), v.price.value
     drop = v.values["bear"] / price - 1
     implied = (

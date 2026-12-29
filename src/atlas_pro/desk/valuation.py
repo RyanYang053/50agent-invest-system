@@ -15,6 +15,7 @@ from .facts import Fact, FactBook, format_value
 from .metrics import tax_rate
 
 YEARS = 10
+CAPEX_YEARS = 5  # a build-out is assumed to normalise in five years, not ten
 SCENARIOS = ("bear", "base", "bull")
 
 
@@ -31,6 +32,7 @@ class Price:
 class Valuation:
     price: Price | None = None
     withheld: str = ""  # reason there is no DCF, empty when there is one
+    caution: str = ""  # why this DCF deserves extra doubt
     drivers: dict = field(default_factory=dict)  # scenario -> growth, margin, terminal growth
     shared: dict = field(default_factory=dict)  # assumptions common to all scenarios
     values: dict = field(default_factory=dict)  # scenario -> value per share
@@ -130,7 +132,7 @@ def value_company(
             ),
             "tax": tax,
             "da_rate": [depreciation] * YEARS,
-            "capex_rate": _fade(capex, final_capex),
+            "capex_rate": _fade(capex, final_capex, CAPEX_YEARS) + [final_capex] * (YEARS - CAPEX_YEARS),
             "nwc_rate": [working] * YEARS,
             "wacc": rate,
             "terminal_growth": final_growth,
@@ -160,6 +162,7 @@ def value_company(
         "wacc": rate,
         "tax": tax,
         "years": YEARS,
+        "capex_years": CAPEX_YEARS,
         "revenue": base["revenue"],
         "first_year_margin": base["margin"][0],
         "da_rate": depreciation,
@@ -187,6 +190,11 @@ def value_company(
             "latest",
             "model assumption" if name.startswith("assumed") else "terminal value / enterprise value",
             (),
+        )
+    if capex > 0.25 and capex > 2 * base["capex_rate"][-1]:
+        result.caution = (
+            f"Capital spending is {capex:.0%} of revenue, far above the {base['capex_rate'][-1]:.0%} the model settles at. "
+            "The value depends heavily on how soon that spending falls and what growth it buys."
         )
     result.sensitivity = _sensitivity(base)
     for kind in SCENARIOS:

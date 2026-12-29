@@ -33,6 +33,8 @@ def tax_rate(book: FactBook, period: str) -> float | None:
 
 def add_metrics(book: FactBook) -> FactBook:
     periods = [*book.years, *(["TTM"] if book.current == "TTM" else [])]
+    if book.financial:
+        return _add_financial_metrics(book, periods)
     for period in periods:
         _ratio(book, "gross_margin", "Gross margin", "gross_profit", "revenue", period)
         _ratio(book, "operating_margin", "Operating margin", "operating_income", "revenue", period)
@@ -47,6 +49,29 @@ def add_metrics(book: FactBook) -> FactBook:
         _coverage(book, period)
         _roic(book, period)
         _accruals(book, period)
+    _growth(book)
+    _compound(book)
+    _averages(book)
+    _share_change(book)
+    if len(book.years) >= 2 and book.years_apart(*book.years[-2:]) == 1:
+        _piotroski(book, book.years[-2], book.years[-1])
+        _beneish(book, book.years[-2], book.years[-1])
+    _altman(book, book.years[-1])
+    return book
+
+
+def _add_financial_metrics(book: FactBook, periods: list[str]) -> FactBook:
+    """Margins on capital, cash-flow and distress scores mislead for lenders and insurers, so they are left out."""
+    for period in periods:
+        _ratio(book, "net_margin", "Net margin", "net_income", "revenue", period)
+        _ratio(book, "roe", "Return on equity", "net_income", "equity", period)
+    _growth(book)
+    _compound(book)
+    _share_change(book)
+    return book
+
+
+def _growth(book: FactBook) -> None:
     for before, year in zip(book.years, book.years[1:], strict=False):
         old, new = book.fact("revenue", before), book.fact("revenue", year)
         if old and new and old.value > 0 and book.years_apart(before, year) == 1:
@@ -59,14 +84,6 @@ def add_metrics(book: FactBook) -> FactBook:
                 f"revenue {year} / revenue {before} - 1",
                 (new, old),
             )
-    _compound(book)
-    _averages(book)
-    _share_change(book)
-    if len(book.years) >= 2 and book.years_apart(*book.years[-2:]) == 1:
-        _piotroski(book, book.years[-2], book.years[-1])
-        _beneish(book, book.years[-2], book.years[-1])
-    _altman(book, book.years[-1])
-    return book
 
 
 def _coverage(book: FactBook, period: str) -> None:

@@ -32,7 +32,7 @@ Atlas downloads one file per company from SEC EDGAR, the *company facts* a compa
 | --- | --- |
 | Growth in year 1 | Median of current growth, 3-year and 5-year growth, held between -5% and 35%, fading to 2.5% by year 10 |
 | Operating margin in year 10 | Halfway between today's margin and the five-year average |
-| Capital expenditure | Fades from today's rate to depreciation plus what growth needs |
+| Capital expenditure | Settles over five years from today's rate to depreciation plus what growth needs. A report warns when today's rate is far above that |
 | Cost of capital | 9%, or 10% when operating profit is under $1B or covers interest less than four times |
 | Tax | Median effective rate of three years, held between 10% and 30% |
 

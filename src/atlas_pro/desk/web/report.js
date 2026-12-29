@@ -16,7 +16,8 @@ function valuePerShare(model, plan) {
   const { years, tax, da_rate: wear, nwc_rate: working } = model;
   const growth = plan.flat === undefined ? fade(plan.growth, plan.terminal, years) : Array(years).fill(plan.flat);
   const margin = fade(model.first_year_margin, plan.margin, years);
-  const capex = fade(model.capex_first, Math.min(Math.max(wear + plan.terminal * model.plant, 0), 0.8), years);
+  const settled = Math.min(Math.max(wear + plan.terminal * model.plant, 0), 0.8);
+  const capex = [...fade(model.capex_first, settled, model.capex_years), ...Array(years - model.capex_years).fill(settled)];
   const step = (before, rate, i) => {
     const sales = before * (1 + rate);
     const profit = sales * margin[i];

@@ -19,7 +19,7 @@
 <p align="center">
   <img src="docs/assets/sliders.gif" width="860" alt="Tesla at an example price of $430: moving the margin and growth sliders shows what would have to happen for the price to make sense">
 </p>
-<p align="center"><sub>Tesla's real filings at an example price of $430. On its record alone the model says $19. Drag the sliders to see what you would have to believe.</sub></p>
+<p align="center"><sub>Tesla's real filings at an example price of $430. On its record alone the model says $25. Drag the sliders to see what you would have to believe.</sub></p>
 
 ## Try it now
 
@@ -49,7 +49,7 @@ atlas research COST --price 940 --open
 
 ### A price turned into a claim you can argue with
 
-Most tools give you a target price. Atlas also runs the model backwards: *at $180, NVIDIA's price assumes revenue grows 11.1% a year for ten years. It grew 66.9% a year over the last five.* Then it lets you change the assumptions.
+Most tools give you a target price. Atlas also runs the model backwards: *at $180, NVIDIA's price assumes revenue grows 11.0% a year for ten years. It grew 66.9% a year over the last five.* Then it lets you change the assumptions.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/report-dark.png">

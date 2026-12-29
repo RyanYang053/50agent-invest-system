@@ -10,7 +10,7 @@ from atlas_pro.desk.agents import RULES, quality, roster, run_agents, tally
 from atlas_pro.desk.compare import compare, render_compare
 from atlas_pro.desk.facts import build_book
 from atlas_pro.desk.metrics import add_metrics
-from atlas_pro.desk.report import render_markdown, render_text, research, to_dict
+from atlas_pro.desk.report import Report, render_markdown, render_text, research, to_dict
 from atlas_pro.desk.sources import SourceError, load_sample, samples
 from atlas_pro.desk.valuation import Price, position, value_company
 from atlas_pro.research import dcf
@@ -31,10 +31,10 @@ def test_cases_are_ordered_and_the_implied_growth_reproduces_the_price(ticker):
         assert v.implied_note
         return
     s, years = v.shared, v.shared["years"]
-    line = lambda a, b: [a + (b - a) * i / (years - 1) for i in range(years)]  # noqa: E731
+    line = lambda a, b, n=years: [a + (b - a) * i / (n - 1) for i in range(n)]  # noqa: E731
     again = dcf(
         revenue=s["revenue"], growth=[v.implied_growth] * years, margin=line(s["first_year_margin"], v.drivers["base"]["final_margin"]), tax=s["tax"],
-        da_rate=[s["da_rate"]] * years, capex_rate=line(s["capex_first"], s["capex_final"]), nwc_rate=[s["nwc_rate"]] * years, wacc=s["wacc"],
+        da_rate=[s["da_rate"]] * years, capex_rate=line(s["capex_first"], s["capex_final"], 5) + [s["capex_final"]] * 5, nwc_rate=[s["nwc_rate"]] * years, wacc=s["wacc"],
         terminal_growth=v.drivers["base"]["terminal_growth"], net_debt=s["net_debt"], diluted_shares=s["diluted_shares"],
     )  # fmt: skip
     assert again["value_per_share"] == pytest.approx(base * 0.9, rel=1e-6)
@@ -55,6 +55,32 @@ def test_losses_withhold_the_dcf_until_the_user_supplies_a_margin():
     desk = run_agents(b, refused)
     assert "withheld" in desk.findings["A041"].headline
     assert value_company(b, Price(200, "test"), margin=0.25).ok
+
+
+def fixture(name):
+    raw = gzip.decompress((Path(__file__).parent / "fixtures" / f"{name}.json.gz").read_bytes())
+    return add_metrics(build_book(json.loads(raw), ticker=name, cutoff=NOW))
+
+
+def test_a_building_boom_is_flagged():
+    b = fixture("ORCL")
+    v = value_company(b, Price(200, "test"))
+    assert "far above" in v.caution and v.values["base"] > 0
+    assert "Caution" in run_agents(b, v).findings["A041"].headline
+    assert not value_company(book("AAPL")).caution
+
+
+def test_a_real_bank():
+    b = fixture("C")
+    v = value_company(b, Price(115, "test"))
+    assert b.financial and not v.ok
+    assert not any(i.startswith("free_cash_flow") for i in b.facts)
+    desk = run_agents(b, v)
+    # Methods made for industrial companies stay silent instead of voting against every bank.
+    for agent_id in ("A033", "A035", "A051", "A052", "A055"):
+        assert desk.findings[agent_id].stance is None and "does not suit a bank" in desk.findings[agent_id].headline
+    assert desk.findings["A034"].stance == "positive" and quality(desk)[0] == "UNRATED"
+    assert "Return on equity" in render_text(Report(desk, "test", NOW))
 
 
 def test_banks_are_not_valued_with_an_industrial_model():
