@@ -1,3 +1,8 @@
+---
+name: howard-marks-risk-cycles
+description: Checklist for cycle position, market expectations and downside asymmetry. Use when asking what is already in the price and how much could be lost.
+---
+
 # Cycle-aware risk, second-level thinking and downside asymmetry
 
 Status: **Draft method decomposition — NOT a personality clone or claimed endorsement.**

@@ -19,9 +19,19 @@ from atlas_pro.research import dcf, reverse_dcf, scenario_grid
 
 
 def _flat(g, n=5, **over):
-    base = {"revenue": 100.0, "growth": [g] * n, "margin": [0.2] * n, "tax": 0.25, "da_rate": [0.05] * n,
-            "capex_rate": [0.06] * n, "nwc_rate": [0.1] * n, "wacc": 0.1, "terminal_growth": g,
-            "net_debt": 50.0, "diluted_shares": 10.0}
+    base = {
+        "revenue": 100.0,
+        "growth": [g] * n,
+        "margin": [0.2] * n,
+        "tax": 0.25,
+        "da_rate": [0.05] * n,
+        "capex_rate": [0.06] * n,
+        "nwc_rate": [0.1] * n,
+        "wacc": 0.1,
+        "terminal_growth": g,
+        "net_debt": 50.0,
+        "diluted_shares": 10.0,
+    }
     return base | over
 
 
@@ -39,19 +49,29 @@ def test_dcf_equals_gordon_growth_when_growth_is_constant(g):
 
 
 def test_dcf_hand_computed_schedule():
-    a = {"revenue": 1000.0, "growth": [0.10, 0.08, 0.06], "margin": [0.15, 0.16, 0.17], "tax": 0.2,
-         "da_rate": [0.03] * 3, "capex_rate": [0.04] * 3, "nwc_rate": [0.05] * 3, "wacc": 0.09,
-         "terminal_growth": 0.03, "net_debt": 100.0, "diluted_shares": 20.0}
+    a = {
+        "revenue": 1000.0,
+        "growth": [0.10, 0.08, 0.06],
+        "margin": [0.15, 0.16, 0.17],
+        "tax": 0.2,
+        "da_rate": [0.03] * 3,
+        "capex_rate": [0.04] * 3,
+        "nwc_rate": [0.05] * 3,
+        "wacc": 0.09,
+        "terminal_growth": 0.03,
+        "net_debt": 100.0,
+        "diluted_shares": 20.0,
+    }
     rev, pv, fcffs = 1000.0, 0.0, []
     for t, (g, m) in enumerate(zip(a["growth"], a["margin"]), start=1):
         new = rev * (1 + g)
         f = new * m * 0.8 + new * 0.03 - new * 0.04 - (new - rev) * 0.05
-        pv += f / 1.09 ** t
+        pv += f / 1.09**t
         fcffs.append(f)
         rev = new
     term_rev = rev * 1.03
     term = term_rev * 0.17 * 0.8 + term_rev * 0.03 - term_rev * 0.04 - (term_rev - rev) * 0.05
-    ev = pv + term / (0.09 - 0.03) / 1.09 ** 3
+    ev = pv + term / (0.09 - 0.03) / 1.09**3
     out = dcf(**a)
     assert [r["fcff"] for r in out["schedule"]] == pytest.approx(fcffs, rel=1e-12)
     assert out["enterprise_value"] == pytest.approx(ev, rel=1e-12)
@@ -76,13 +96,17 @@ def test_reverse_dcf_recovers_the_growth_that_produced_the_price():
 
 def test_kelly_matches_binary_closed_form():
     # Win +100% with p=0.6, lose -50% with q=0.4 -> f* = p/a - q/b = 0.6/0.5 - 0.4/1.0 = 0.8
-    scenarios = {"bear": {"probability": 0.4, "terminal_price": 50.0},
-                 "base": {"probability": 0.0, "terminal_price": 100.0},
-                 "bull": {"probability": 0.6, "terminal_price": 200.0}}
+    scenarios = {
+        "bear": {"probability": 0.4, "terminal_price": 50.0},
+        "base": {"probability": 0.0, "terminal_price": 100.0},
+        "bull": {"probability": 0.6, "terminal_price": 200.0},
+    }
     out = scenario_grid(scenarios, price=100.0, benchmark_return=0.0, probabilities_validated=True, max_fraction=0.95)
     assert out["kelly_capped_single_asset"] == pytest.approx(0.8, abs=1e-9)
     assert out["expected_return"] == pytest.approx(0.4, abs=1e-12)
-    capped = scenario_grid(scenarios, price=100.0, benchmark_return=0.0, probabilities_validated=True, max_fraction=0.15)
+    capped = scenario_grid(
+        scenarios, price=100.0, benchmark_return=0.0, probabilities_validated=True, max_fraction=0.15
+    )
     assert capped["kelly_capped_single_asset"] == pytest.approx(0.15)
     unvalidated = scenario_grid(scenarios, price=100.0, benchmark_return=0.0)
     assert unvalidated["kelly_capped_single_asset"] is None and unvalidated["decision"] == "WAIT"
@@ -109,10 +133,20 @@ def _periods(n, ret_a, bench):
     for i in range(n):
         s = f"2025-{i + 1:02d}-02T21:00:00Z"
         e = f"2025-{i + 2:02d}-02T21:00:00Z"
-        out.append({"signal_at": f"2025-{i + 1:02d}-02T20:00:00Z", "start_at": s, "end_at": e,
-                    "historical_universe_verified": True, "corporate_actions_verified": True,
-                    "universe_evidence_id": "u", "signal_evidence_available_at": [f"2025-{i + 1:02d}-01T00:00:00Z"],
-                    "weights": {"A": 1.0}, "total_returns": {"A": ret_a[i]}, "benchmark_total_return": bench[i]})
+        out.append(
+            {
+                "signal_at": f"2025-{i + 1:02d}-02T20:00:00Z",
+                "start_at": s,
+                "end_at": e,
+                "historical_universe_verified": True,
+                "corporate_actions_verified": True,
+                "universe_evidence_id": "u",
+                "signal_evidence_available_at": [f"2025-{i + 1:02d}-01T00:00:00Z"],
+                "weights": {"A": 1.0},
+                "total_returns": {"A": ret_a[i]},
+                "benchmark_total_return": bench[i],
+            }
+        )
     return out
 
 
@@ -138,8 +172,17 @@ def test_sharpe_drawdown_and_information_ratio_match_hand_calculation():
     sessions = [(t0 + timedelta(days=i)).isoformat() for i in range(n)]
     p = [rng.gauss(0.0005, 0.01) for _ in range(n)]
     b = [rng.gauss(0.0003, 0.009) for _ in range(n)]
-    rows = [{"at": s, "net_return": x, "benchmark_total_return": y, "evidence_ids": ["x"],
-             "cash_flow_adjusted": True, "net_of_costs": True} for s, x, y in zip(sessions, p, b)]
+    rows = [
+        {
+            "at": s,
+            "net_return": x,
+            "benchmark_total_return": y,
+            "evidence_ids": ["x"],
+            "cash_flow_adjusted": True,
+            "net_of_costs": True,
+        }
+        for s, x, y in zip(sessions, p, b)
+    ]
     out = paired_performance(rows, expected_sessions=sessions, risk_free_annual=0.03)
 
     def mean(v):
@@ -194,14 +237,14 @@ def test_deflated_sharpe_matches_published_formula():
     m = sum(xs) / n
     m2 = sum((x - m) ** 2 for x in xs) / n
     sr = m / math.sqrt(sum((x - m) ** 2 for x in xs) / (n - 1))
-    g3 = sum((x - m) ** 3 for x in xs) / n / m2 ** 1.5
-    g4 = sum((x - m) ** 4 for x in xs) / n / m2 ** 2
+    g3 = sum((x - m) ** 3 for x in xs) / n / m2**1.5
+    g4 = sum((x - m) ** 4 for x in xs) / n / m2**2
     nd = NormalDist()
     tm = sum(trials) / len(trials)
     v = math.sqrt(sum((t - tm) ** 2 for t in trials) / (len(trials) - 1))
     gamma = 0.5772156649015329
     sr0 = v * ((1 - gamma) * nd.inv_cdf(1 - 1 / 30) + gamma * nd.inv_cdf(1 - 1 / (30 * math.e)))
-    psr = nd.cdf((sr - sr0) * math.sqrt(n - 1) / math.sqrt(1 - g3 * sr + (g4 - 1) / 4 * sr ** 2))
+    psr = nd.cdf((sr - sr0) * math.sqrt(n - 1) / math.sqrt(1 - g3 * sr + (g4 - 1) / 4 * sr**2))
     assert out["deflated_sharpe_probability"] == pytest.approx(psr, rel=1e-12)
 
 

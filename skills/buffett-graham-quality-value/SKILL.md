@@ -1,3 +1,8 @@
+---
+name: buffett-graham-quality-value
+description: Checklist for judging business quality and margin of safety in the Buffett and Graham tradition. Use when assessing whether an established, cash-generating company is a good business at a sensible price.
+---
+
 # Buffett and Graham public-investment-method synthesis
 
 Status: **Draft method decomposition — NOT a personality clone or claimed endorsement.**

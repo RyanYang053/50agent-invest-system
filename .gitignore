@@ -26,5 +26,5 @@ htmlcov/
 build/
 dist/
 # Generated demo reports
-/atlas-demo.html
-/atlas-tour.html
+/atlas-*.html
+/_site/

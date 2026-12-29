@@ -1,0 +1,16 @@
+{
+  "name": "atlas",
+  "version": "0.21.0",
+  "description": "Research US stocks from SEC filings and fact-check financial figures. Read-only: it cannot trade.",
+  "author": { "name": "Atlas contributors", "url": "https://github.com/RyanYang053/50agent-invest-system" },
+  "homepage": "https://github.com/RyanYang053/50agent-invest-system",
+  "repository": "https://github.com/RyanYang053/50agent-invest-system",
+  "license": "MIT",
+  "keywords": ["investing", "stocks", "sec", "edgar", "dcf", "valuation", "fact-check", "finance"],
+  "mcpServers": {
+    "atlas": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/RyanYang053/50agent-invest-system", "atlas", "mcp"]
+    }
+  }
+}

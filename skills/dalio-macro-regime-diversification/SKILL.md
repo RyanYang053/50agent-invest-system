@@ -1,3 +1,8 @@
+---
+name: dalio-macro-regime-diversification
+description: Checklist for growth, inflation and diversification risk. Use when a portfolio or company is sensitive to the economic regime, currencies or interest rates.
+---
+
 # Growth-inflation regimes, balance sheet and portfolio resilience
 
 Status: **Draft method decomposition — NOT a personality clone or claimed endorsement.**

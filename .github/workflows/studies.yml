@@ -1,0 +1,47 @@
+name: Research studies (manual)
+# Studies that download third-party data. They never run on their own: whoever
+# starts one confirms the right to use the data. Raw data is not published.
+on:
+  workflow_dispatch:
+    inputs:
+      study:
+        description: Study to run
+        type: choice
+        required: true
+        options: [market-study, risk-calibration, tail-challenge, financebench]
+      confirm_rights:
+        description: I have the right to use this data for personal, noncommercial research
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+jobs:
+  study:
+    if: inputs.confirm_rights == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      STUDY: ${{ inputs.study }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e '.[lab,test]'
+      - name: French data library studies
+        if: inputs.study != 'financebench'
+        run: |
+          case "$STUDY" in
+            market-study) tests=tests/test_market_strategy.py ;;
+            risk-calibration) tests=tests/test_risk_calibration.py ;;
+            tail-challenge) tests=tests/test_tail_models.py ;;
+          esac
+          python -m pytest -q "$tests"
+          curl --fail --location --proto '=https' --max-time 90 --max-filesize 2000000 'https://mba.tuck.dartmouth.edu/pages/Faculty/ken.french/ftp_202412/F-F_Research_Data_Factors_daily_CSV.zip' -o "$RUNNER_TEMP/french.zip"
+          atlas lab "$STUDY" --zip "$RUNNER_TEMP/french.zip" --confirm-research-rights
+      - name: FinanceBench retrieval audit
+        if: inputs.study == 'financebench'
+        run: |
+          curl --fail --location --proto '=https' --max-time 90 --max-filesize 2000000 'https://raw.githubusercontent.com/patronus-ai/financebench/cc39aeb4afdf33909ee1412188bf89035950c2eb/data/financebench_open_source.jsonl' -o "$RUNNER_TEMP/financebench.jsonl"
+          atlas lab financebench --jsonl "$RUNNER_TEMP/financebench.jsonl" --confirm-noncommercial-evaluation-rights

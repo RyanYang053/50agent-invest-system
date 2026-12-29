@@ -1,0 +1,12 @@
+{
+  "name": "atlas-research",
+  "owner": { "name": "Atlas contributors", "url": "https://github.com/RyanYang053" },
+  "metadata": { "description": "Stock research from SEC filings, with every number checked." },
+  "plugins": [
+    {
+      "name": "atlas",
+      "source": "./",
+      "description": "Research US stocks from SEC filings and fact-check financial figures. Read-only: it cannot trade."
+    }
+  ]
+}
