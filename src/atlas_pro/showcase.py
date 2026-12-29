@@ -141,9 +141,20 @@ def risk_step(rng):
     for i in range(250, 0, -1):
         day = now - timedelta(days=i)
         market = rng.gauss(0.0003, 0.009)
-        row = {s: max(-0.95, market * (1.2 if names.get(s) == "tech" else 0.8) + rng.gauss(0, v)) for s, v in vols.items() if s != "CASH"}
+        row = {
+            s: max(-0.95, market * (1.2 if names.get(s) == "tech" else 0.8) + rng.gauss(0, v))
+            for s, v in vols.items()
+            if s != "CASH"
+        }
         row["CASH"] = 0.00015
-        returns.append({"at": _iso(day), "available_at": _iso(day + timedelta(hours=2)), "returns": row, "evidence_ids": [f"synthetic-bar-{i}"]})
+        returns.append(
+            {
+                "at": _iso(day),
+                "available_at": _iso(day + timedelta(hours=2)),
+                "returns": row,
+                "evidence_ids": [f"synthetic-bar-{i}"],
+            }
+        )
     stress = {
         "2008-style equity crash": {"FICT_A": -0.45, "FICT_B": -0.50, "FICT_C": -0.30, "FICT_D": -0.40, "CASH": 0.0},
         "rate shock": {"FICT_A": -0.20, "FICT_B": -0.25, "FICT_C": -0.08, "FICT_D": -0.05, "CASH": 0.0},
@@ -171,18 +182,20 @@ def backtest_step(rng):
         s = start + timedelta(days=30 * m)
         e = s + timedelta(days=30)
         a, b = rng.gauss(0.009, 0.045), rng.gauss(0.006, 0.035)
-        periods.append({
-            "signal_at": _iso(s - timedelta(hours=1)),
-            "start_at": _iso(s),
-            "end_at": _iso(e),
-            "historical_universe_verified": True,
-            "corporate_actions_verified": True,
-            "universe_evidence_id": "synthetic-universe",
-            "signal_evidence_available_at": [_iso(s - timedelta(days=1))],
-            "weights": {"FICT_A": 0.5 if m % 2 == 0 else 0.3, "FICT_B": 0.3 if m % 2 == 0 else 0.5, "CASH": 0.2},
-            "total_returns": {"FICT_A": a, "FICT_B": b, "CASH": 0.003},
-            "benchmark_total_return": rng.gauss(0.007, 0.035),
-        })
+        periods.append(
+            {
+                "signal_at": _iso(s - timedelta(hours=1)),
+                "start_at": _iso(s),
+                "end_at": _iso(e),
+                "historical_universe_verified": True,
+                "corporate_actions_verified": True,
+                "universe_evidence_id": "synthetic-universe",
+                "signal_evidence_available_at": [_iso(s - timedelta(days=1))],
+                "weights": {"FICT_A": 0.5 if m % 2 == 0 else 0.3, "FICT_B": 0.3 if m % 2 == 0 else 0.5, "CASH": 0.2},
+                "total_returns": {"FICT_A": a, "FICT_B": b, "CASH": 0.003},
+                "benchmark_total_return": rng.gauss(0.007, 0.035),
+            }
+        )
     return replay_periods(periods, initial_nav=100_000.0, cost_bps=10.0)
 
 
@@ -192,8 +205,16 @@ def statistics_step(rng):
     rows = []
     for t in sessions:
         b = rng.gauss(0.0003, 0.010)
-        rows.append({"at": t, "net_return": 0.0002 + 0.9 * b + rng.gauss(0, 0.004), "benchmark_total_return": b,
-                     "evidence_ids": ["synthetic"], "cash_flow_adjusted": True, "net_of_costs": True})
+        rows.append(
+            {
+                "at": t,
+                "net_return": 0.0002 + 0.9 * b + rng.gauss(0, 0.004),
+                "benchmark_total_return": b,
+                "evidence_ids": ["synthetic"],
+                "cash_flow_adjusted": True,
+                "net_of_costs": True,
+            }
+        )
     perf = paired_performance(rows, expected_sessions=sessions, risk_free_annual=0.04)
     # Overfitting audit: 20 registered strategy variants over ~4 years of days.
     # Case A is pure noise; in case B variant 0 has a genuine positive edge.
@@ -212,7 +233,9 @@ def _overfit_audit(matrix):
         sd = math.sqrt(sum((x - mu) ** 2 for x in col) / (len(col) - 1))
         trial_sharpes.append(mu / sd)
     best = max(range(k), key=lambda j: trial_sharpes[j])
-    dsr = deflated_sharpe([r[best] for r in matrix], trial_sharpes=trial_sharpes, effective_trials=k, independent_observations=len(matrix))
+    dsr = deflated_sharpe(
+        [r[best] for r in matrix], trial_sharpes=trial_sharpes, effective_trials=k, independent_observations=len(matrix)
+    )
     return {"best_trial": best, "deflated_sharpe": dsr, "pbo": cscv_pbo(matrix, blocks=8)}
 
 
@@ -225,7 +248,10 @@ def role_memo_step():
     role = {"agent_id": role_id, "role": "CIO Orchestrator", "data_scope": "public_only", "minimum_effort": "medium"}
     docs = [
         {"doc_id": "doc-10k-revenue", "text": "Synthetic 10-K: FY2025 revenue USD 1.0bn, up 8% year over year."},
-        {"doc_id": "doc-10k-risk", "text": "Synthetic 10-K risk factor: customer concentration; top client 22% of revenue."},
+        {
+            "doc_id": "doc-10k-risk",
+            "text": "Synthetic 10-K risk factor: customer concentration; top client 22% of revenue.",
+        },
     ]
 
     class Gateway:
@@ -247,12 +273,23 @@ def role_memo_step():
                 "uncertainties": ["Customer concentration could compress margins."],
                 "countercase": "Growth may be cyclical; one client is 22% of revenue.",
             }
-            return {"model": "mock-model", "stop_reason": "end_turn", "content": [{"type": "text", "text": json.dumps(memo)}],
-                    "usage": {"input_tokens": 100, "output_tokens": 60}}
+            return {
+                "model": "mock-model",
+                "stop_reason": "end_turn",
+                "content": [{"type": "text", "text": json.dumps(memo)}],
+                "usage": {"input_tokens": 100, "output_tokens": 60},
+            }
+
         return transport
 
-    kwargs = {"role_id": role_id, "task_set": task_id(role_id), "request_id": "demo",
-              "security_id": "FICTIONAL:ACME", "query": contract(role_id)["research_query"], "at": AT}
+    kwargs = {
+        "role_id": role_id,
+        "task_set": task_id(role_id),
+        "request_id": "demo",
+        "security_id": "FICTIONAL:ACME",
+        "query": contract(role_id)["research_query"],
+        "at": AT,
+    }
     accepted = ResearchModelRunner(Gateway(), Index(), make_transport("doc-10k-revenue")).run(**kwargs)
     rejected = ResearchModelRunner(Gateway(), Index(), make_transport("made-up-source")).run(**kwargs)
     return {"accepted": accepted, "hallucinated_citation": rejected}
@@ -316,7 +353,9 @@ def render_text(r):
         "   Sensitivity (value/share; rows WACC -1/0/+1pt, cols terminal g -0.5/0/+0.5pt):",
     ]
     for off, row in zip(sens["wacc_offsets"], sens["values"]):
-        lines.append(f"     WACC {9 + off * 100:4.1f}%  " + "  ".join("   n/a" if x is None else f"{x:6.2f}" for x in row))
+        lines.append(
+            f"     WACC {9 + off * 100:4.1f}%  " + "  ".join("   n/a" if x is None else f"{x:6.2f}" for x in row)
+        )
     lines += [
         f"   12-month scenarios: expected return {_pct(g['future_scenarios']['expected_return'])}, worst {_pct(g['future_scenarios']['worst_scenario_return'])}",
         f"   Decision: {g['decision']} ({g['reason']})",
@@ -326,7 +365,8 @@ def render_text(r):
         f"   Target weights {', '.join(f'{s} {w:.0%}' for s, w in risk['targets'].items())}",
         f"   95% CVaR (daily) {_pct(rv['metrics']['cvar'], 2)} | worst stress loss {_pct(rv['metrics']['worst_stress_loss'])} | turnover {_pct(rv['metrics']['turnover'])}",
         f"   Largest single name {_pct(rv['metrics']['single'])} | largest cluster {_pct(rv['metrics']['cluster'])}",
-        f"   Result: {rv['status']}" + (f" -> limits breached: {', '.join(rv['reasons'])}" if rv["reasons"] else " (all limits pass)"),
+        f"   Result: {rv['status']}"
+        + (f" -> limits breached: {', '.join(rv['reasons'])}" if rv["reasons"] else " (all limits pass)"),
         f"   Order gate on a BUY request: {risk['order_gate']['status']} ({_first(risk['order_gate'].get('reasons', []))})",
         "",
         "3) Quant desk: 12-period self-financing replay with 10 bp costs",
@@ -343,7 +383,7 @@ def render_text(r):
         f"   Cited a retrieved document   -> {memo_ok['status']}, can_trade={memo_ok['can_trade']}",
         f"   Cited a made-up source       -> {memo_bad['status']} (hallucinated citations are rejected)",
         "",
-        "Next: atlas-core catalog --roles \"config/50 agent manifest.json\" | atlas-quant --demo | atlas-employee A011",
+        'Next: atlas-core catalog --roles "config/50 agent manifest.json" | atlas-quant --demo | atlas-employee A011',
     ]
     return "\n".join(lines)
 

@@ -38,8 +38,10 @@ def test_risk_gate_blocks_orders(tour):
 def test_overfitting_audit_tells_noise_from_edge(tour):
     stats = tour["statistics"]
     assert stats["one_real_edge"]["pbo"]["pbo"] < stats["noise_only"]["pbo"]["pbo"]
-    assert (stats["one_real_edge"]["deflated_sharpe"]["deflated_sharpe_probability"]
-            > stats["noise_only"]["deflated_sharpe"]["deflated_sharpe_probability"])
+    assert (
+        stats["one_real_edge"]["deflated_sharpe"]["deflated_sharpe_probability"]
+        > stats["noise_only"]["deflated_sharpe"]["deflated_sharpe_probability"]
+    )
 
 
 def test_model_memo_with_unknown_citation_is_rejected(tour):
